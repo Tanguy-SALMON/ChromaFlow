@@ -92,7 +92,8 @@
             .card p { color: var(--muted); }
             .row { display: flex; gap: 8px; }
             .row .btn { flex: 1; justify-content: center; background: #fff; }
-            .row .save { flex: none; width: 34px; padding: 0; }
+            .row .save { position: static; transform: none; opacity: 1; flex: none; width: 34px; height: 34px; padding: 0; }
+            .card { align-content: start; }
             .save[aria-pressed="true"] { background: var(--ink); color: var(--neon); }
         </style>
     </head>
