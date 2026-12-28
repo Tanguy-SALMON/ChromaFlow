@@ -44,6 +44,9 @@
             .header p { color: var(--muted); border-left: 1px solid var(--line); padding-left: 13px; }
             .spacer { flex: 1; }
             .btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 13px; border: 0; border-radius: 999px; font: inherit; font-weight: 500; color: var(--ink); background: var(--card); text-decoration: none; white-space: nowrap; cursor: pointer; }
+            .header { transition: transform 240ms; }
+            /* keyboard focus inside the bar keeps it on screen */
+            .header.hide:not(:has(:focus-visible)) { transform: translateY(-100%); }
             .btn:hover { background: var(--hover); }
             .btn.primary { background: var(--ink); color: #fff; font-weight: 600; }
             .btn.primary:hover { filter: brightness(1.4); }
@@ -2461,5 +2464,14 @@
     // Start the application
     document.addEventListener('DOMContentLoaded', init);
 </script>
+        <script>
+            // hide the top bar on scroll down, bring it back on scroll up
+            let lastY = window.scrollY;
+            window.addEventListener('scroll', () => {
+                const y = Math.max(0, window.scrollY);
+                document.querySelector('.header').classList.toggle('hide', y > lastY && y > 89);
+                lastY = y;
+            }, { passive: true });
+        </script>
     </body>
 </html>
