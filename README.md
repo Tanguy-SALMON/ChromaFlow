@@ -19,7 +19,7 @@ All color names are AI-generated and inspired by:
 - Provides Pantone-inspired color names
 - Copy color codes with one click
 - Infinite scroll loads more palettes as you browse
-- Pick a base colour: every gradient uses its hue, with saturation and lightness varied by ±30%
+- Pick a base colour: one side of every gradient is that colour (same hue, saturation and lightness varied by 0–60%, 30% by default), the other side is random
 - Click a gradient to save it (stored in your browser) and find them on `saved.html`
 
 ## 🚀 Usage
