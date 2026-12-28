@@ -98,6 +98,8 @@
             button.preview { cursor: pointer; }
             .card h3 { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .chips, .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+            .chips { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
+            .chips .btn { padding: 0 3px; gap: 3px; }
             .card .btn { justify-content: center; min-width: 0; }
             .chips .btn { background: #fff; font: 500 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
             .chips i { width: 13px; height: 13px; border-radius: 50%; flex: none; }
@@ -128,6 +130,7 @@
             <label class="btn gen">Base colour <input type="color" id="baseColor" value="#e5243b"></label>
             <label class="btn gen">Variation <input type="range" id="variation" min="0" max="60" step="5" value="30"><output id="variationValue">30%</output></label>
             <button type="button" id="randomColors" class="btn gen" hidden>Back to random</button>
+            <a class="btn" href="#three" id="modeLink">3 colours</a>
             <a class="btn" href="#saved" id="savedLink">Saved</a>
             <a class="btn" href="paletter.html">Dictionary</a>
             <a class="btn github" href="https://github.com/Tanguy-SALMON/ChromaFlow" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -2600,6 +2603,7 @@
 
             // Function to create a gradient card
             function createGradientCard(index, color1, color2, color3 = null) {
+                const colors = [color1, color2, color3].filter(Boolean);
                 const card = document.createElement('div');
                 card.className = `gradient-card gradient-0${index + 1}`;
 
@@ -2615,7 +2619,7 @@
 
                 // Get a random Pantone color name
 
-                const pantoneName = findClosestColor(color2) + " - " + findClosestColor(color1);
+                const pantoneName = colors.map(findClosestColor).join(" - ");
 
                 const gradientName = document.createElement('div');
                 gradientName.className = 'gradient-name';
@@ -2627,26 +2631,26 @@
                 const save = document.createElement('button');
                 save.type = 'button';
                 save.className = 'save';
-                save.setAttribute('aria-label', `Save gradient ${color1} to ${color2}`);
+                save.setAttribute('aria-label', `Save gradient ${colors.join(' to ')}`);
                 const showSaved = on => {
                     save.textContent = on ? '♥' : '♡';
                     save.setAttribute('aria-pressed', on);
                 };
-                showSaved(isSaved(color1, color2));
-                save.addEventListener('click', () => showSaved(toggleSaved(color1, color2)));
+                showSaved(isSaved(...colors));
+                save.addEventListener('click', () => showSaved(toggleSaved(...colors)));
                 // the whole gradient opens the details; hex codes (copy) and the heart keep their own click
                 card.addEventListener('click', e => {
-                    if (!e.target.closest('button')) openPanel(color1, color2);
+                    if (!e.target.closest('button')) openPanel(...colors);
                 });
                 card.tabIndex = 0;
                 card.addEventListener('keydown', e => {
                     if (e.key === 'Enter' && e.target === card) {
                         e.preventDefault(); // or the same keypress hits the dialog's Close button
-                        openPanel(color1, color2);
+                        openPanel(...colors);
                     }
                 });
                 // lets the page refresh the heart after returning from saved.html
-                save.refresh = () => showSaved(isSaved(color1, color2));
+                save.refresh = () => showSaved(isSaved(...colors));
 
                 // Append elements to card
                 card.appendChild(colorCode1Container);
@@ -2699,9 +2703,11 @@
                 const baseColors = Array.from({ length: count }, randomColor);
 
                 for (let i = 0; i < count; i++) {
+                    const next = j => baseColors[(i + j) % count];
+                    const third = gradientHash === '#three' ? next(2) : null;
                     const card = base
-                        ? createGradientCard(i, baseVariant(), baseColors[i])
-                        : createGradientCard(i, baseColors[i], baseColors[(i + 1) % count]);
+                        ? createGradientCard(i, baseVariant(), baseColors[i], third && next(1))
+                        : createGradientCard(i, baseColors[i], next(1), third);
                     card.title = card.querySelector('.gradient-name').textContent;
                     container.appendChild(card);
                 }
@@ -2754,16 +2760,16 @@
 
             function renderSaved() {
                 const saved = loadSaved();
-                const cards = saved.map(([from, to]) => {
-                    const css = `linear-gradient(to bottom, ${from}, ${to})`;
-                    const title = `${findClosestColor(from)} to ${findClosestColor(to)}`;
+                const cards = saved.map(colors => {
+                    const css = `linear-gradient(to bottom, ${colors.join(', ')})`;
+                    const title = colors.map(findClosestColor).join(' to ');
 
                     const preview = element('button', { type: 'button', className: 'preview', title: 'Details' });
                     preview.setAttribute('aria-label', `Details of ${title}`);
                     preview.style.background = css;
-                    preview.addEventListener('click', () => openPanel(from, to));
+                    preview.addEventListener('click', () => openPanel(...colors));
 
-                    const chips = [from, to].map(hex => {
+                    const chips = colors.map(hex => {
                         const chip = element('button', { type: 'button', className: 'btn' });
                         const dot = element('i');
                         dot.style.background = hex;
@@ -2775,7 +2781,7 @@
 
                     const copyCss = button('Copy CSS', b => copy(`background: ${css};`, b));
                     copyCss.classList.add('primary');
-                    const remove = button('Remove', () => { toggleSaved(from, to); renderSaved(); });
+                    const remove = button('Remove', () => { toggleSaved(...colors); renderSaved(); });
 
                     return element('article', { className: 'card' }, preview,
                         element('h3', { textContent: title, title }),
@@ -2838,60 +2844,89 @@
                     element('div', { className: 'swatches' }, ...nearestColors(hex, 3).map(swatch)));
             }
 
-            function openPanel(from, to) {
+            function openPanel(...colors) {
                 const panel = document.getElementById('panel');
-                const css = `linear-gradient(to bottom, ${from}, ${to})`;
-                const [a, b] = [hexToBase(from), hexToBase(to)];
-                const hueGap = Math.round(Math.min(Math.abs(a[0] - b[0]), 360 - Math.abs(a[0] - b[0])));
-                const harmony = !a[1] || !b[1] ? 'With a neutral grey' : hueGap < 15 ? 'Monochromatic' : hueGap < 60 ? 'Analogous' : hueGap < 105 ? 'Wide contrast' : hueGap < 150 ? 'Triadic' : 'Complementary';
-                const [x, y] = [hexToRgb(from), hexToRgb(to)];
-                const middle = '#' + ['r', 'g', 'b'].map(k => Math.round((x[k] + y[k]) / 2).toString(16).padStart(2, '0')).join('');
+                const css = `linear-gradient(to bottom, ${colors.join(', ')})`;
+                const hsl = colors.map(hexToBase);
+                // one entry per pair of neighbouring colours
+                const steps = fn => colors.slice(1).map((_, i) => fn(i, i + 1));
+                const hueGaps = steps((i, j) => Math.round(Math.min(Math.abs(hsl[i][0] - hsl[j][0]), 360 - Math.abs(hsl[i][0] - hsl[j][0]))));
+                const harmony = steps((i, j) => {
+                    const gap = hueGaps[i];
+                    return !hsl[i][1] || !hsl[j][1] ? 'With a neutral grey' : gap < 15 ? 'Monochromatic' : gap < 60 ? 'Analogous' : gap < 105 ? 'Wide contrast' : gap < 150 ? 'Triadic' : 'Complementary';
+                });
+                const middles = steps((i, j) => {
+                    const [x, y] = [hexToRgb(colors[i]), hexToRgb(colors[j])];
+                    return '#' + ['r', 'g', 'b'].map(k => Math.round((x[k] + y[k]) / 2).toString(16).padStart(2, '0')).join('').toUpperCase();
+                });
                 const temperature = ([h, s]) => !s ? 'neutral' : h < 90 || h >= 330 ? 'warm' : 'cool';
 
                 const preview = element('div', { className: 'preview' });
                 preview.style.background = css;
                 const save = button('', () => {
-                    toggleSaved(from, to);
+                    toggleSaved(...colors);
                     showSave();
                 });
-                const showSave = () => save.textContent = isSaved(from, to) ? '♥ Saved (remove)' : '♡ Save gradient';
+                const showSave = () => save.textContent = isSaved(...colors) ? '♥ Saved (remove)' : '♡ Save gradient';
                 showSave();
 
                 panel.replaceChildren(
                     element('div', { className: 'panel-head' },
-                        element('h2', { id: 'panelTitle', textContent: `${findClosestColor(from)} to ${findClosestColor(to)}` }),
+                        element('h2', { id: 'panelTitle', textContent: colors.map(findClosestColor).join(' to ') }),
                         button('Close', () => panel.close())),
                     preview,
                     element('div', { className: 'row' }, save, button('Copy CSS', btn => copy(`background: ${css};`, btn))),
                     element('section', {},
                         element('h3', { textContent: 'The gradient' }),
                         element('code', { textContent: `background: ${css};` }),
-                        facts([['Harmony', harmony], ['Hue distance', `${hueGap}°`], ['Temperature', `${temperature(a)} to ${temperature(b)}`],
-                            ['Lightness', `${Math.round(a[2] * 100)}% to ${Math.round(b[2] * 100)}%`], ['Midpoint', middle.toUpperCase()],
-                            ['Contrast between ends', `${contrast(from, to).toFixed(1)}:1`]])),
-                    colorSection('Top colour', from),
-                    colorSection('Bottom colour', to));
+                        facts([['Harmony', harmony.join(', ')], ['Hue distance', hueGaps.map(g => `${g}°`).join(', ')],
+                            ['Temperature', hsl.map(temperature).join(' to ')],
+                            ['Lightness', hsl.map(c => `${Math.round(c[2] * 100)}%`).join(' to ')], ['Midpoint', middles.join(', ')],
+                            ['Contrast between ends', `${contrast(colors[0], colors.at(-1)).toFixed(1)}:1`]])),
+                    ...colors.map((hex, i) => colorSection(`${i === 0 ? 'Top' : i === colors.length - 1 ? 'Bottom' : 'Middle'} colour`, hex)));
                 panel.showModal();
                 panel.scrollTop = 0;
+            }
+
+            // '' = two-colour gradients, '#three' = three-colour ones; kept while the saved list is shown
+            let gradientHash = location.hash === '#three' ? '#three' : '';
+
+            function regenerate() {
+                document.getElementById('content').replaceChildren();
+                window.scrollTo(0, 0);
+                for (let i = 0; i < 8; i++) {
+                    const section = addPaletteSection();
+                    if (i === 0) section.classList.add('visible');
+                }
             }
 
             // #saved shows the saved list instead of the palettes
             function showView() {
                 const saved = location.hash === '#saved';
+                if (!saved) {
+                    const wanted = location.hash === '#three' ? '#three' : '';
+                    if (wanted !== gradientHash) {
+                        gradientHash = wanted;
+                        regenerate();
+                    }
+                }
+                const modeLink = document.getElementById('modeLink');
+                modeLink.textContent = !saved && gradientHash === '#three' ? '2 colours' : '3 colours';
+                modeLink.href = !saved && gradientHash === '#three' ? '#' : '#three';
                 document.getElementById('content').hidden = saved;
                 document.getElementById('savedList').hidden = !saved;
                 document.getElementById('about').hidden = saved;
                 document.body.classList.toggle('on-saved', saved);
                 const link = document.getElementById('savedLink');
                 link.textContent = saved ? 'Gradients' : 'Saved';
-                link.href = saved ? '#' : '#saved';
+                link.href = saved ? gradientHash || '#' : '#saved';
                 if (saved) renderSaved();
                 else document.querySelectorAll('.save').forEach(b => b.refresh());
             }
 
             // leave the saved list before drawing palettes
             function showGradients() {
-                history.replaceState(null, '', location.pathname + location.search);
+                history.replaceState(null, '', location.pathname + location.search + gradientHash);
                 showView();
             }
 
@@ -2922,14 +2957,6 @@
 
             // Initialize with some palette sections
             document.addEventListener('DOMContentLoaded', () => {
-                const regenerate = () => {
-                    document.getElementById('content').replaceChildren();
-                    window.scrollTo(0, 0);
-                    for (let i = 0; i < 8; i++) {
-                        const section = addPaletteSection();
-                        if (i === 0) section.classList.add('visible');
-                    }
-                };
                 regenerate();
 
                 const picker = document.getElementById('baseColor');

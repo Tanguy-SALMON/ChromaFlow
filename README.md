@@ -19,6 +19,7 @@ All color names are AI-generated and inspired by:
 - Provides Pantone-inspired color names
 - Copy color codes with one click
 - Infinite scroll loads more palettes as you browse
+- "3 colours" view (`index.html#three`) for three-stop gradients
 - Pick a base colour: one side of every gradient is that colour (same hue, saturation and lightness varied by 0–60%, 30% by default), the other side is random
 - Click a gradient for details; tap ♡ to save it (stored in your browser) and find them under "Saved"
 
