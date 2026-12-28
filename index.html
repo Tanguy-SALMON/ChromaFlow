@@ -555,17 +555,16 @@
 
             const facts = rows => element('dl', {}, ...rows.flatMap(([k, v]) => [element('dt', { textContent: k }), element('dd', { textContent: v })]));
 
-            function swatch(color) {
+            function swatch(color, onPick) {
                 const chip = element('i');
                 chip.style.background = color.hex;
-                const hex = element('span', { textContent: color.hex.toUpperCase() });
-                const b = element('button', { type: 'button', className: 'swatch', title: `Copy ${color.name} ${color.hex}` },
-                    chip, element('span', { textContent: color.name }), hex);
-                b.addEventListener('click', () => copy(color.hex, hex));
+                const b = element('button', { type: 'button', className: 'swatch', title: `Use ${color.name} ${color.hex} in the gradient` },
+                    chip, element('span', { textContent: color.name }), element('span', { textContent: color.hex.toUpperCase() }));
+                b.addEventListener('click', () => onPick(color.hex.toLowerCase()));
                 return b;
             }
 
-            function colorSection(title, hex) {
+            function colorSection(title, hex, onPick) {
                 const { r, g, b } = hexToRgb(hex);
                 const [h, s, l] = hexToBase(hex);
                 const hsl = `hsl(${Math.round(h)}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%)`;
@@ -573,7 +572,7 @@
                     element('h3', { textContent: `${title} · ${findClosestColor(hex)}` }),
                     facts([['Hex', hex.toUpperCase()], ['White', rating(contrast(hex, '#ffffff'))], ['RGB', `${r}, ${g}, ${b}`],
                         ['Black', rating(contrast(hex, '#000000'))], ['HSL', hsl.slice(4, -1)]]),
-                    element('div', { className: 'swatches' }, ...nearestColors(hex, 3).map(swatch)));
+                    element('div', { className: 'swatches' }, ...nearestColors(hex, 3).map(color => swatch(color, onPick))));
             }
 
             function openPanel(...colors) {
@@ -616,9 +615,20 @@
                             ['Temperature', hsl.map(temperature).join(' to ')],
                             ['Lightness', hsl.map(c => `${Math.round(c[2] * 100)}%`).join(' to ')], ['Midpoint', middles.join(', ')],
                             ['End contrast', `${contrast(colors[0], colors.at(-1)).toFixed(1)}:1`]])),
-                    element('div', { className: 'colors' }, ...colors.map((hex, i) => colorSection(`${i === 0 ? 'Top' : i === colors.length - 1 ? 'Bottom' : 'Middle'} colour`, hex))));
-                panel.showModal();
-                panel.scrollTop = 0;
+                    element('div', { className: 'colors' }, ...colors.map((hex, i) => colorSection(`${i === 0 ? 'Top' : i === colors.length - 1 ? 'Bottom' : 'Middle'} colour`, hex, picked => useColor(i, picked)))));
+                if (!panel.open) {
+                    panel.showModal();
+                    panel.scrollTop = 0;
+                }
+
+                // rebuild the panel with one colour replaced, keeping scroll and focus where they were
+                function useColor(index, hex) {
+                    const all = () => [...panel.querySelectorAll('.swatch')];
+                    const at = all().indexOf(document.activeElement), top = panel.scrollTop;
+                    openPanel(...colors.with(index, hex));
+                    panel.scrollTop = top;
+                    all()[at]?.focus({ preventScroll: true });
+                }
             }
 
             // '' = two-colour gradients, '#three' = three-colour ones; kept while the saved list is shown
