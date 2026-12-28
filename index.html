@@ -658,7 +658,7 @@
                 };
                 EFFECTS.forEach(option => {
                     const sample = element('i');
-                    sample.style.background = `url(${paintEffect(['#fff0dc', '#ff8f2b', '#e8382c', '#1f4bff', '#07080f'], option, 131, 50, 2).toDataURL()}) center / cover`;
+                    sample.style.background = `url(${paintEffect(['#fff0f6', '#ff9ecb', '#ff5fa2', '#19c6c9', '#063b4a'], option, 131, 50, 2).toDataURL()}) center / cover`;
                     const b = element('button', { type: 'button', value: option }, sample, element('span', { textContent: option }));
                     b.addEventListener('click', () => {
                         setEffect(option);
