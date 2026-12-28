@@ -10,7 +10,7 @@
         <meta name="robots" content="index, follow, max-image-preview:large">
         <meta name="theme-color" content="#1D1D1F">
         <link rel="canonical" href="https://tanguy-salmon.github.io/ChromaFlow/">
-        <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='8' fill='%231D1D1F'/%3E%3Ccircle cx='17' cy='17' r='4' fill='%2339FF14'/%3E%3C/svg%3E">
+        <link rel="icon" type="image/svg+xml" href="logo.svg">
         <meta property="og:type" content="website">
         <meta property="og:site_name" content="ChromaFlow">
         <meta property="og:title" content="CSS Gradient Generator &amp; Colour Palettes | ChromaFlow">
@@ -38,8 +38,7 @@
             :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
             .header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 13px; padding: 13px 21px; background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(13px); border-bottom: 1px solid var(--line); }
-            .mark { width: 34px; height: 34px; border-radius: 8px; background: var(--ink); display: grid; place-items: center; flex: none; }
-            .live { width: 8px; height: 8px; border-radius: 50%; background: var(--neon); box-shadow: 0 0 8px var(--neon); }
+            .mark { width: 34px; height: 34px; flex: none; }
             .header h1 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
             .header p { color: var(--muted); border-left: 1px solid var(--line); padding-left: 13px; }
             .spacer { flex: 1; }
@@ -134,7 +133,7 @@
 
     <body>
         <header class="header" id="header">
-            <span class="mark"><span class="live"></span></span>
+            <img class="mark" src="logo.svg" alt="" width="34" height="34">
             <h1>ChromaFlow</h1>
             <p>Gradient palettes</p>
             <span class="spacer"></span>
