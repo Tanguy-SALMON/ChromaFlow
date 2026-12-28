@@ -64,22 +64,32 @@
             .header { transition: transform 240ms; }
             /* keyboard focus inside the bar keeps it on screen */
             .header.hide:not(:has(:focus-visible)) { transform: translateY(-100%); }
-            .panel { width: min(377px, 100%); max-width: 100%; height: 100%; max-height: 100%; margin: 0 0 0 auto; padding: 21px; border: 0; border-radius: 20px 0 0 20px; color: var(--ink); background: #fff; overflow-y: auto; box-shadow: -8px 0 34px rgba(0, 0, 0, 0.14); }
+            .panel { width: min(610px, 100%); max-width: 100%; height: 100%; max-height: 100%; margin: 0 0 0 auto; padding: 13px; border: 0; border-radius: 20px 0 0 20px; color: var(--ink); background: #fff; overflow-y: auto; box-shadow: -8px 0 34px rgba(0, 0, 0, 0.14); font-size: 12px; }
             .panel::backdrop { background: rgba(0, 0, 0, 0.21); }
-            .panel > * + * { margin-top: 21px; }
+            .panel > * + * { margin-top: 8px; }
             .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 13px; }
-            .panel h2 { font-size: 17px; letter-spacing: -0.01em; }
-            .panel h3 { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
-            .panel section { background: var(--card); border-radius: 20px; padding: 13px; }
+            .panel h2 { font-size: 15px; letter-spacing: -0.01em; }
+            .panel h3 { font-size: 10px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+            .panel .preview { aspect-ratio: auto; height: 89px; }
+            .panel section { background: var(--card); border-radius: 13px; padding: 8px 13px; min-width: 0; }
             .panel > .row .btn { background: var(--card); }
-            .panel dl { display: grid; grid-template-columns: auto 1fr; gap: 5px 13px; margin-bottom: 13px; }
+            .panel dl { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; }
+            .panel > section dl { grid-template-columns: auto 1fr auto 1fr; column-gap: 13px; }
             .panel dt { color: var(--muted); }
             .panel dd { text-align: right; font-variant-numeric: tabular-nums; }
-            .panel code { display: block; font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 8px; word-break: break-all; }
-            .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+            .panel code { display: block; font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 5px; word-break: break-all; }
+            /* one column per colour, so nothing is pushed below the fold */
+            .colors { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+            .colors h3 { margin-top: 5px; }
+            /* three columns are too narrow for tiles: list the named colours as rows so names and hex stay readable */
+            .colors:has(> :nth-child(3)) .swatches { grid-template-columns: minmax(0, 1fr); }
+            .colors:has(> :nth-child(3)) .swatch { display: grid; grid-template-columns: 34px minmax(0, 1fr); }
+            .colors:has(> :nth-child(3)) .swatch i { grid-row: span 2; height: 100%; aspect-ratio: auto; }
+            @media (max-width: 600px) { .colors { grid-auto-flow: row; } }
+            .swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
             .swatch { border: 0; padding: 0; overflow: hidden; border-radius: 13px; background: #fff; color: var(--ink); font: inherit; font-size: 11px; text-align: left; cursor: pointer; }
             .swatch i { display: block; aspect-ratio: 1.618; }
-            .swatch span { display: block; padding: 3px 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+            .swatch span { display: block; padding: 1px 5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
             @media (hover: none) { .save { opacity: 1; } }
             .btn:hover { background: var(--hover); }
             .btn.primary { background: var(--ink); color: #fff; font-weight: 600; }
@@ -2827,7 +2837,7 @@
                 const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
                 return (high + 0.05) / (low + 0.05);
             };
-            const rating = ratio => `${(Math.floor(ratio * 10) / 10).toFixed(1)}:1 ${ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : ratio >= 3 ? 'large text only' : 'too low'}`;
+            const rating = ratio => `${(Math.floor(ratio * 10) / 10).toFixed(1)}:1 ${ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : ratio >= 3 ? 'AA large' : 'too low'}`;
 
             function nearestColors(hex, count) {
                 const distance = new Map(colorsWithHex.map(c => [c, colorDistance(hex, c.hex)]));
@@ -2855,9 +2865,9 @@
                 const hsl = `hsl(${Math.round(h)}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%)`;
                 return element('section', {},
                     element('h3', { textContent: title }),
-                    facts([['Name (closest)', findClosestColor(hex)], ['Hex', hex.toUpperCase()], ['RGB', `rgb(${r}, ${g}, ${b})`], ['HSL', hsl],
-                        ['White text', rating(contrast(hex, '#ffffff'))], ['Black text', rating(contrast(hex, '#000000'))]]),
-                    element('h3', { textContent: 'Closest in the dictionary' }),
+                    facts([['Name', findClosestColor(hex)], ['Hex', hex.toUpperCase()], ['RGB', `rgb(${r}, ${g}, ${b})`], ['HSL', hsl],
+                        ['White', rating(contrast(hex, '#ffffff'))], ['Black', rating(contrast(hex, '#000000'))]]),
+                    element('h3', { textContent: 'Closest named' }),
                     element('div', { className: 'swatches' }, ...nearestColors(hex, 3).map(swatch)));
             }
 
@@ -2899,8 +2909,8 @@
                         facts([['Harmony', harmony.join(', ')], ['Hue distance', hueGaps.map(g => `${g}°`).join(', ')],
                             ['Temperature', hsl.map(temperature).join(' to ')],
                             ['Lightness', hsl.map(c => `${Math.round(c[2] * 100)}%`).join(' to ')], ['Midpoint', middles.join(', ')],
-                            ['Contrast between ends', `${contrast(colors[0], colors.at(-1)).toFixed(1)}:1`]])),
-                    ...colors.map((hex, i) => colorSection(`${i === 0 ? 'Top' : i === colors.length - 1 ? 'Bottom' : 'Middle'} colour`, hex)));
+                            ['End contrast', `${contrast(colors[0], colors.at(-1)).toFixed(1)}:1`]])),
+                    element('div', { className: 'colors' }, ...colors.map((hex, i) => colorSection(`${i === 0 ? 'Top' : i === colors.length - 1 ? 'Bottom' : 'Middle'} colour`, hex))));
                 panel.showModal();
                 panel.scrollTop = 0;
             }
