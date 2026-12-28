@@ -327,14 +327,14 @@
                 // Create color code elements with copy functionality
                 const colorCode1Container = createColorCodeContainer(color1, getContrastColor(color1));
 
-                // Get a random Pantone color name
+                // Name the gradient after its closest named colours
 
-                const pantoneName = colors.map(findClosestColor).join(" - ");
+                const gradientLabel = colors.map(findClosestColor).join(" - ");
 
                 const gradientName = document.createElement('div');
                 gradientName.className = 'gradient-name';
                 gradientName.style.color = getContrastColor(color2);
-                gradientName.textContent = pantoneName;
+                gradientName.textContent = gradientLabel;
 
                 const colorCode2Container = createColorCodeContainer(color2, getContrastColor(color2));
 
