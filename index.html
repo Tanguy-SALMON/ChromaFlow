@@ -90,11 +90,19 @@
             .copy-notification.show { opacity: 1; }
             .footer { padding: 8px 21px 34px; color: var(--muted); font-size: 11px; letter-spacing: 0.08em; }
 
-            .saved-view { grid-template-columns: repeat(auto-fill, minmax(233px, 1fr)); gap: 21px; align-items: start; }
-            .card { background: var(--card); border-radius: 20px; padding: 13px; display: grid; gap: 13px; }
-            .preview { aspect-ratio: 1.618; border-radius: 13px; }
+            .saved-view { grid-template-columns: repeat(auto-fill, minmax(233px, 1fr)); gap: 21px; align-content: start; }
+            .on-saved .gen { display: none; }
+            .saved-title { grid-column: 1 / -1; font-size: 21px; letter-spacing: -0.01em; }
+            .card { background: var(--card); border-radius: 20px; padding: 13px; display: grid; gap: 13px; min-width: 0; }
+            .preview { display: block; width: 100%; aspect-ratio: 1.618; border: 0; border-radius: 13px; }
+            button.preview { cursor: pointer; }
+            .card h3 { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .chips, .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+            .card .btn { justify-content: center; min-width: 0; }
+            .chips .btn { background: #fff; font: 500 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+            .chips i { width: 13px; height: 13px; border-radius: 50%; flex: none; }
+            .actions .btn:not(.primary) { background: none; color: var(--muted); }
             .row { display: flex; flex-wrap: wrap; gap: 8px; }
-            .row .btn { background: #fff; }
             .empty { grid-column: 1 / -1; color: var(--muted); }
             .about { padding: 21px 21px 0; max-width: 72ch; color: var(--muted); }
             .about h2 { color: var(--ink); font-size: 21px; letter-spacing: -0.01em; }
@@ -117,13 +125,13 @@
             <h1>ChromaFlow</h1>
             <p>Gradient palettes</p>
             <span class="spacer"></span>
-            <label class="btn">Base colour <input type="color" id="baseColor" value="#e5243b"></label>
-            <label class="btn">Variation <input type="range" id="variation" min="0" max="60" step="5" value="30"><output id="variationValue">30%</output></label>
-            <button type="button" id="randomColors" class="btn" hidden>Back to random</button>
+            <label class="btn gen">Base colour <input type="color" id="baseColor" value="#e5243b"></label>
+            <label class="btn gen">Variation <input type="range" id="variation" min="0" max="60" step="5" value="30"><output id="variationValue">30%</output></label>
+            <button type="button" id="randomColors" class="btn gen" hidden>Back to random</button>
             <a class="btn" href="#saved" id="savedLink">Saved</a>
             <a class="btn" href="paletter.html">Dictionary</a>
             <a class="btn github" href="https://github.com/Tanguy-SALMON/ChromaFlow" target="_blank" rel="noopener noreferrer">GitHub</a>
-            <button type="button" id="generateMore" class="btn primary"><b>+</b> New palette</button>
+            <button type="button" id="generateMore" class="btn primary gen"><b>+</b> New palette</button>
         </header>
 
         <section class="about" id="about">
@@ -2745,29 +2753,39 @@
             }
 
             function renderSaved() {
-                const cards = loadSaved().map(([from, to]) => {
+                const saved = loadSaved();
+                const cards = saved.map(([from, to]) => {
                     const css = `linear-gradient(to bottom, ${from}, ${to})`;
-                    const card = document.createElement('article');
-                    card.className = 'card';
-                    const preview = document.createElement('div');
-                    preview.className = 'preview';
+                    const title = `${findClosestColor(from)} to ${findClosestColor(to)}`;
+
+                    const preview = element('button', { type: 'button', className: 'preview', title: 'Details' });
+                    preview.setAttribute('aria-label', `Details of ${title}`);
                     preview.style.background = css;
-                    const row = document.createElement('div');
-                    row.className = 'row';
-                    row.append(
-                        button(from.toUpperCase(), b => copy(from, b)),
-                        button(to.toUpperCase(), b => copy(to, b)),
-                        button('Copy CSS', b => copy(`background: ${css};`, b)),
-                        button('Details', () => openPanel(from, to)),
-                        button('Remove', () => { toggleSaved(from, to); renderSaved(); })
-                    );
-                    card.append(preview, row);
-                    return card;
+                    preview.addEventListener('click', () => openPanel(from, to));
+
+                    const chips = [from, to].map(hex => {
+                        const chip = element('button', { type: 'button', className: 'btn' });
+                        const dot = element('i');
+                        dot.style.background = hex;
+                        const text = element('span', { textContent: hex.toUpperCase() });
+                        chip.replaceChildren(dot, text);
+                        chip.addEventListener('click', () => copy(hex, text));
+                        return chip;
+                    });
+
+                    const copyCss = button('Copy CSS', b => copy(`background: ${css};`, b));
+                    copyCss.classList.add('primary');
+                    const remove = button('Remove', () => { toggleSaved(from, to); renderSaved(); });
+
+                    return element('article', { className: 'card' }, preview,
+                        element('h3', { textContent: title, title }),
+                        element('div', { className: 'chips' }, ...chips),
+                        element('div', { className: 'actions' }, copyCss, remove));
                 });
-                const empty = document.createElement('p');
-                empty.className = 'empty';
-                empty.textContent = 'Nothing saved yet. Tap ♡ on a gradient to keep it here.';
-                document.getElementById('savedList').replaceChildren(...(cards.length ? cards : [empty]));
+
+                const heading = element('h2', { className: 'saved-title', textContent: `Saved gradients · ${saved.length}` });
+                const empty = element('p', { className: 'empty', textContent: 'Nothing saved yet. Tap ♡ on a gradient to keep it here.' });
+                document.getElementById('savedList').replaceChildren(heading, ...(cards.length ? cards : [empty]));
             }
 
             function element(tag, props = {}, ...children) {
@@ -2863,6 +2881,7 @@
                 document.getElementById('content').hidden = saved;
                 document.getElementById('savedList').hidden = !saved;
                 document.getElementById('about').hidden = saved;
+                document.body.classList.toggle('on-saved', saved);
                 const link = document.getElementById('savedLink');
                 link.textContent = saved ? 'Gradients' : 'Saved';
                 link.href = saved ? '#' : '#saved';
