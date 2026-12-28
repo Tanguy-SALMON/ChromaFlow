@@ -324,12 +324,15 @@
                 letter-spacing: 1px;
             }
 
-            /* short cards on phones: the rotated name does not fit, so lay it flat */
-            @media (max-width: 600px) {
-                .gradient-card { padding: 13px 0; }
-                .color-code-container { margin-bottom: 0; }
-                .gradient-name { writing-mode: horizontal-tb; transform: none; }
-            }
+            /* dense view: as many narrow golden cards per line as the screen holds */
+            .palette-section { margin-bottom: 21px; }
+            .palette-title { margin-bottom: 8px; font-size: 13px; }
+            .gradient-container { flex-direction: row; gap: 5px; }
+            .gradient-card { flex: 1 1 0; min-width: 0; aspect-ratio: auto; height: 233px; border-radius: 8px; padding: 13px 0; }
+            .color-code-container { margin: 0; }
+            .color-code { writing-mode: vertical-rl; font-size: 11px; padding: 0; cursor: pointer; }
+            .copy-icon, .gradient-name { display: none; }
+            .copy-notification { writing-mode: vertical-rl; }
 
             .footer {
                 display: flex;
@@ -2737,19 +2740,13 @@
                 const container = document.createElement('div');
                 container.className = 'gradient-container';
 
-                // Generate base colors for the palette
-                const baseColors = [
-                    randomColor(),
-                    randomColor(),
-                    randomColor(),
-                    randomColor(),
-                    randomColor()
-                ];
+                // shortcut: count is fixed at creation, so a resized window only stretches the cards; regenerate on resize if that matters
+                const count = Math.max(5, Math.floor((document.documentElement.clientWidth - 37) / 60));
+                const baseColors = Array.from({ length: count }, randomColor);
 
-                // Create 5 gradient cards
-                for (let i = 0; i < 5; i++) {
-                    let card;
-                    card = createGradientCard(i, baseColors[i], baseColors[(i + 1) % 5]);
+                for (let i = 0; i < count; i++) {
+                    const card = createGradientCard(i, baseColors[i], baseColors[(i + 1) % count]);
+                    card.title = card.querySelector('.gradient-name').textContent;
                     container.appendChild(card);
                 }
 
@@ -2807,7 +2804,7 @@
             // Initialize with some palette sections
             document.addEventListener('DOMContentLoaded', () => {
                 // Add initial palettes
-                for (let i = 0; i < 3; i++) {
+                for (let i = 0; i < 8; i++) {
                     const section = addPaletteSection();
                     if (i === 0) {
                         // Make the first section visible immediately
