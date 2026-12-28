@@ -3,5 +3,5 @@
 > Free CSS gradient generator and colour-name dictionary that runs entirely in the browser, open source under the MIT licence.
 
 - [Gradient generator](https://tanguy-salmon.github.io/ChromaFlow/): random gradient palettes with hex codes; optional base colour with 0-60% variation; click a gradient for details and CSS; save favourites locally with the heart.
-- [Colour dictionary](https://tanguy-salmon.github.io/ChromaFlow/paletter.html): 1,164 colour names with hex codes, grouped by hue, searchable.
+- [Colour dictionary](https://tanguy-salmon.github.io/ChromaFlow/paletter.html): 2,317 colour names with hex codes, grouped by hue, searchable.
 - [Source code](https://github.com/Tanguy-SALMON/ChromaFlow)
