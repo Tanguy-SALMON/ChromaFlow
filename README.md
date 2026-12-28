@@ -13,7 +13,7 @@ ChromaFlow is a free, open-source CSS gradient generator and colour-name diction
 - Base colour: one side of every gradient uses your colour (variation 0-60%, 30% by default)
 - Click a hex code to copy it; click a gradient for its details, CSS and closest named colours
 - Tap ♡ to save a gradient (stored in your browser) and find it under "Saved"
-- [Colour dictionary](https://tanguy-salmon.github.io/ChromaFlow/paletter.html): 2,317 named colours, searchable
+- [Colour dictionary](https://tanguy-salmon.github.io/ChromaFlow/paletter.html): 2,391 named colours, searchable
 
 ## Development
 
