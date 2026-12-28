@@ -141,6 +141,7 @@
             }
             @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
         </style>
+        <link rel="stylesheet" href="fx.css">
     </head>
 
     <body>
@@ -198,6 +199,7 @@
 
         <script src="colors.js"></script>
         <script src="saved.js"></script>
+        <script src="fx.js"></script>
         <script>
             // null = fully random; otherwise [hue 0-360, saturation 0-1, lightness 0-1] of the chosen colour
             let base = null;
@@ -463,6 +465,13 @@
 
             // clipboard is undefined outside secure contexts
             function copy(text, b) {
+                // buttons get the animated swap; colour tiles and hex chips just change their text
+                if (b.classList.contains('btn')) {
+                    Promise.resolve()
+                        .then(() => navigator.clipboard.writeText(text))
+                        .then(() => fxFlash(b, true), () => fxFlash(b, false));
+                    return;
+                }
                 const label = b.dataset.label || (b.dataset.label = b.textContent);
                 Promise.resolve()
                     .then(() => navigator.clipboard.writeText(text))
