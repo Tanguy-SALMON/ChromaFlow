@@ -1958,7 +1958,7 @@ var colorsWithHex = [
     { "name": "Icing", "hex": "#f1fffc" },
     { "name": "Permafrost", "hex": "#f1fcfc" },
     { "name": "Candy Apple Red", "hex": "#ff0000" },
-    { "name": "Louboutin Red", "hex": "#f90000" },
+    { "name": "Stiletto Red", "hex": "#f90000" },
     { "name": "Luminous Red", "hex": "#ff0033" },
     { "name": "Electric Crimson", "hex": "#ff0044" },
     { "name": "Rose", "hex": "#ff0077" },
