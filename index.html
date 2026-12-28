@@ -4,7 +4,23 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>ChromaFlow - Gradient Palette Design</title>
+        <title>CSS Gradient Generator &amp; Colour Palettes | ChromaFlow</title>
+        <meta name="description" content="Free online CSS gradient generator: random gradient palettes with hex codes, built from any base colour. Copy CSS, save favourites, no sign-up.">
+        <meta name="author" content="Tanguy SALMON">
+        <meta name="robots" content="index, follow, max-image-preview:large">
+        <meta name="theme-color" content="#1D1D1F">
+        <link rel="canonical" href="https://tanguy-salmon.github.io/ChromaFlow/">
+        <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='8' fill='%231D1D1F'/%3E%3Ccircle cx='17' cy='17' r='4' fill='%2339FF14'/%3E%3C/svg%3E">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="ChromaFlow">
+        <meta property="og:title" content="CSS Gradient Generator &amp; Colour Palettes | ChromaFlow">
+        <meta property="og:description" content="Free online CSS gradient generator: random gradient palettes with hex codes, built from any base colour. Copy CSS, save favourites, no sign-up.">
+        <meta property="og:url" content="https://tanguy-salmon.github.io/ChromaFlow/">
+        <meta property="og:image" content="https://tanguy-salmon.github.io/ChromaFlow/og.png">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta name="twitter:card" content="summary_large_image">
+        <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "ChromaFlow", "url": "https://tanguy-salmon.github.io/ChromaFlow/", "description": "Free online CSS gradient generator: random gradient palettes with hex codes, built from any base colour. Copy CSS, save favourites, no sign-up.", "applicationCategory": "DesignApplication", "operatingSystem": "Any web browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Tanguy SALMON"}, "sameAs": "https://github.com/Tanguy-SALMON/ChromaFlow"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I make a gradient with ChromaFlow?", "acceptedAnswer": {"@type": "Answer", "text": "Open the page: random CSS gradient palettes are generated as you scroll. Click a hex code to copy it, or click a gradient to save it."}}, {"@type": "Question", "name": "Can every gradient start from my own colour?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Pick a base colour: the top of every gradient keeps its hue and the other colour is random. The Variation slider changes saturation and lightness by 0 to 60 percent."}}, {"@type": "Question", "name": "Where are my saved gradients?", "acceptedAnswer": {"@type": "Answer", "text": "In your own browser (localStorage). Nothing is sent to a server. Open \"Saved\" to copy their CSS or remove them."}}, {"@type": "Question", "name": "Is ChromaFlow free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is free and open source, runs entirely in the browser and needs no account."}}]}]}</script>
         <meta name="google-site-verification" content="h1pChbUwl-6WQEN05g6200trMUi5ymx6Y4GdmeoIFFM" />
         <style>
             :root {
@@ -60,6 +76,10 @@
             .row { display: flex; flex-wrap: wrap; gap: 8px; }
             .row .btn { background: #fff; }
             .empty { grid-column: 1 / -1; color: var(--muted); }
+            .about { padding: 21px 21px 0; max-width: 72ch; color: var(--muted); }
+            .about h2 { color: var(--ink); font-size: 21px; letter-spacing: -0.01em; }
+            .about h3 { color: var(--ink); font-size: 13px; margin-top: 13px; }
+            .about summary { cursor: pointer; margin-top: 8px; color: var(--ink); font-weight: 500; }
             @media (max-width: 600px) {
                 .header, .content { padding-left: 13px; padding-right: 13px; }
                 .header h1, .header p, .header .github, .spacer { display: none; }
@@ -69,28 +89,6 @@
             }
             @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
         </style>
-
-        <!-- Primary Meta Tags -->
-        <meta name="title" content="ChromaFlow - Beautiful Gradient Palettes with Pantone Colors">
-        <meta name="description"
-            content="Discover and explore stunning gradient combinations with our interactive palette generator featuring authentic Pantone color names for designers and developers.">
-        <meta name="keywords"
-            content="gradient palette, color gradients, Pantone colors, gradient generator, color combinations, design tools, web design colors, UI color palettes">
-        <meta name="author" content="Tanguy SALMON">
-        <meta name="robots" content="index, follow">
-
-        <!-- Open Graph / Facebook -->
-        <meta property="og:type" content="website">
-        <meta property="og:title" content="ChromaFlow - Beautiful Gradient Palettes with Pantone and brands Colors">
-        <meta property="og:description"
-            content="Discover and explore stunning gradient combinations with our interactive palette generator featuring authentic Pantone color names.">
-        <meta property="og:site_name" content="ChromaFlow">
-
-        <!-- Twitter -->
-        <meta property="twitter:card" content="summary_large_image">
-        <meta property="twitter:title" content="ChromaFlow - Beautiful Gradient Palettes with Pantone Colors">
-        <meta property="twitter:description"
-            content="Discover and explore stunning gradient combinations with our interactive palette generator featuring authentic Pantone color names.">
     </head>
 
     <body>
@@ -107,6 +105,22 @@
             <a class="btn github" href="https://github.com/Tanguy-SALMON/ChromaFlow" target="_blank" rel="noopener noreferrer">GitHub</a>
             <button type="button" id="generateMore" class="btn primary"><b>+</b> New palette</button>
         </header>
+
+        <section class="about" id="about">
+            <h2>CSS gradient generator and colour palettes</h2>
+            <p>ChromaFlow creates random gradient palettes with hex codes. Pick a base colour, click a gradient to save it, then copy its CSS.</p>
+            <details>
+                <summary>How it works</summary>
+                <h3>How do I make a gradient with ChromaFlow?</h3>
+                <p>Open the page: random CSS gradient palettes are generated as you scroll. Click a hex code to copy it, or click a gradient to save it.</p>
+                <h3>Can every gradient start from my own colour?</h3>
+                <p>Yes. Pick a base colour: the top of every gradient keeps its hue and the other colour is random. The Variation slider changes saturation and lightness by 0 to 60 percent.</p>
+                <h3>Where are my saved gradients?</h3>
+                <p>In your own browser (localStorage). Nothing is sent to a server. Open &quot;Saved&quot; to copy their CSS or remove them.</p>
+                <h3>Is ChromaFlow free?</h3>
+                <p>Yes. It is free and open source, runs entirely in the browser and needs no account.</p>
+            </details>
+        </section>
 
         <main class="content" id="content">
             <!-- Palette sections will be generated by JavaScript -->
@@ -2564,6 +2578,7 @@
                 const saved = location.hash === '#saved';
                 document.getElementById('content').hidden = saved;
                 document.getElementById('savedList').hidden = !saved;
+                document.getElementById('about').hidden = saved;
                 const link = document.getElementById('savedLink');
                 link.textContent = saved ? 'Gradients' : 'Saved';
                 link.href = saved ? '#' : '#saved';
