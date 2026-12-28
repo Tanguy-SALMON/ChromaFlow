@@ -213,7 +213,7 @@
             }
 
             .palette-section {
-                margin-bottom: 60px;
+                margin-bottom: 55px;
                 opacity: 0;
                 transform: translateY(20px);
                 transition: all 0.4s ease;
@@ -234,20 +234,19 @@
 
             .gradient-container {
                 display: flex;
-                justify-content: center;
-                gap: 15px;
-                flex-wrap: wrap;
-                padding: 0 20px;
+                flex-direction: column;
+                gap: 21px;
+                padding: 0 21px;
             }
 
             .gradient-card {
-                width: 150px;
-                height: 720px;
-                border-radius: 20px;
+                width: 100%;
+                aspect-ratio: 1.618;
+                border-radius: 21px;
                 display: flex;
                 flex-direction: column;
                 justify-content: space-between;
-                padding: 30px 0;
+                padding: 34px 0;
                 text-align: center;
                 overflow: hidden;
                 position: relative;
@@ -323,6 +322,13 @@
                 text-align: center;
                 margin: 0 auto;
                 letter-spacing: 1px;
+            }
+
+            /* short cards on phones: the rotated name does not fit, so lay it flat */
+            @media (max-width: 600px) {
+                .gradient-card { padding: 13px 0; }
+                .color-code-container { margin-bottom: 0; }
+                .gradient-name { writing-mode: horizontal-tb; transform: none; }
             }
 
             .footer {
