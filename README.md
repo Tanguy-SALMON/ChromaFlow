@@ -22,7 +22,7 @@ All color names are AI-generated and inspired by:
 
 ## 🚀 Usage
 
-1. [Visit the page](http://lathanao.github.io/ChromaFlow)
+1. [Visit the page](https://tanguy-salmon.github.io/ChromaFlow/)
 2. Scroll to generate more palettes automatically
 3. Click any hex code to copy it to your clipboard
 
