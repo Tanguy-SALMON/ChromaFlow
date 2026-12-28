@@ -14,7 +14,7 @@ ChromaFlow is a free, open-source CSS gradient generator and colour-name diction
 - Click a hex code to copy it; click a gradient for its details, CSS and closest named colours
 - Tap ♡ to save a gradient (stored in your browser) and find it under "Saved"
 - Effects: grain, dither, halftone, smoke, ribbed glass, silk, pixel, liquid metal or thread, with PNG download from the side panel
-- [Colour dictionary](https://tanguy-salmon.github.io/ChromaFlow/paletter.html): 2,391 named colours, searchable
+- [Colour dictionary](https://tanguy-salmon.github.io/ChromaFlow/paletter.html): 2,429 named colours, searchable
 
 ## Development
 
