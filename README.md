@@ -1,38 +1,24 @@
-# ChromaFlow - Gradient Palette Generator
+# ChromaFlow - CSS Gradient Generator
 
-![ChromaFlow Demo](image.png)
+![ChromaFlow Demo](og.png)
 
-## 🚀 About
+ChromaFlow is a free, open-source CSS gradient generator and colour-name dictionary. It runs entirely in the browser: no build step, no account.
 
-ChromaFlow is an open-source web tool for generating beautiful gradient color palettes with Pantone-inspired color names. Built in just 2 hours during a live coding session, this project aims to provide designers and developers with an easy way to discover stunning color combinations.
+**[Visit the page](https://tanguy-salmon.github.io/ChromaFlow/)**
 
-All color names are AI-generated and inspired by:
-- Pantone-inspired color library
-- Brand colors
-- Natural elements
-- Creative associations
+## Features
 
-## ✨ Features
+- Random gradient palettes that fill the screen width, with more loaded as you scroll
+- Two-colour gradients, or three-colour ones (`index.html#three`)
+- Base colour: one side of every gradient uses your colour (variation 0-60%, 30% by default)
+- Click a hex code to copy it; click a gradient for its details, CSS and closest named colours
+- Tap ♡ to save a gradient (stored in your browser) and find it under "Saved"
+- [Colour dictionary](https://tanguy-salmon.github.io/ChromaFlow/paletter.html): 1,164 named colours, searchable
 
-- Generates random gradient palettes with 5 color combinations
-- Displays hex codes for easy copying
-- Provides Pantone-inspired color names
-- Copy color codes with one click
-- Infinite scroll loads more palettes as you browse
-- "3 colours" view (`index.html#three`) for three-stop gradients
-- Pick a base colour: one side of every gradient is that colour (same hue, saturation and lightness varied by 0–60%, 30% by default), the other side is random
-- Click a gradient for details; tap ♡ to save it (stored in your browser) and find them under "Saved"
+## Development
 
-## 🚀 Usage
+Plain HTML, CSS and JavaScript. Open `index.html`.
 
-1. [Visit the page](https://tanguy-salmon.github.io/ChromaFlow/)
-2. Scroll to generate more palettes automatically
-3. Click any hex code to copy it to your clipboard
+## Licence
 
-## 🛠️ Development
-
-This is a pure frontend project built with:
-- HTML5
-- CSS3 (with modern features like `backdrop-filter`)
-- Vanilla JavaScript
-
+[MIT](LICENSE)

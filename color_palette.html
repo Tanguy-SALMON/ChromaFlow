@@ -227,7 +227,7 @@
         <div class="container">
             <header>
                 <h1>4096 Color Palette</h1>
-                <p class="subtitle">All possible colors with format #00RRGGBB where RR, GG, BB are the same digit pairs
+                <p class="subtitle">All 4096 colors of the form #RRGGBB where each pair repeats one digit
                 </p>
             </header>
 
@@ -281,9 +281,9 @@
                 for (let r = 0; r < 16; r++) {
                     for (let g = 0; g < 16; g++) {
                         for (let b = 0; b < 16; b++) {
-                            const hex = `#00${r.toString(16)}${r.toString(16)}${g.toString(16)}${g.toString(16)}${b.toString(16)}${b.toString(16)}`;
+                            const hex = `#${r.toString(16)}${r.toString(16)}${g.toString(16)}${g.toString(16)}${b.toString(16)}${b.toString(16)}`;
 
-                            // Convert to RGB - fixed to handle 8-digit hex codes
+                            // Convert to RGB
                             const rgb = hexToRgb(hex);
 
                             // Convert to HSL
@@ -301,7 +301,7 @@
                 return colors;
             }
 
-            // Convert hex to RGB - FIXED to handle 8-digit hex codes
+            // Convert hex to RGB
             function hexToRgb(hex) {
                 // Extract the last 6 digits for RGB values
                 const rgbHex = hex.slice(-6);
@@ -416,24 +416,31 @@
                 card.appendChild(swatch);
                 card.appendChild(info);
 
-                // Add click event to copy hex code
-                card.addEventListener('click', () => {
-                    navigator.clipboard.writeText(color.hex).then(() => {
-                        showCopyMessage();
-                    });
+                card.tabIndex = 0;
+                card.setAttribute('role', 'button');
+                // clipboard is undefined outside secure contexts
+                const copy = () => Promise.resolve()
+                    .then(() => navigator.clipboard.writeText(color.hex))
+                    .then(() => showCopyMessage('Copied to clipboard!'), () => showCopyMessage('Copy failed'));
+                card.addEventListener('click', copy);
+                card.addEventListener('keydown', e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        copy();
+                    }
                 });
 
                 return card;
             }
 
             // Show copy message
-            function showCopyMessage() {
+            let messageTimer;
+            function showCopyMessage(text) {
                 const message = document.getElementById('copy-message');
+                message.textContent = text;
                 message.classList.add('show');
-
-                setTimeout(() => {
-                    message.classList.remove('show');
-                }, 2000);
+                clearTimeout(messageTimer);
+                messageTimer = setTimeout(() => message.classList.remove('show'), 2000);
             }
 
             // Render colors to the grid
