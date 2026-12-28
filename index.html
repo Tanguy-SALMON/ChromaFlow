@@ -33,16 +33,16 @@
             .btn.primary:hover { filter: brightness(1.4); }
             .btn.primary b { color: var(--neon); }
 
-            .content { padding: 21px; display: grid; gap: 13px; }
-            .palette-section { background: var(--card); border-radius: 20px; padding: 13px 21px 21px; opacity: 0; transform: translateY(8px); transition: opacity 240ms, transform 240ms; }
+            .content { padding: 34px 21px; display: grid; gap: 34px; }
+            .palette-section { background: var(--card); border-radius: 20px; padding: 21px 34px 34px; opacity: 0; transform: translateY(8px); transition: opacity 240ms, transform 240ms; }
             .palette-section.visible { opacity: 1; transform: none; }
-            .palette-title { margin-bottom: 8px; font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-            .gradient-container { display: flex; gap: 5px; }
-            .gradient-card { flex: 1 1 0; min-width: 0; height: 233px; padding: 13px 0; border-radius: 13px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; transition: transform 180ms, box-shadow 180ms; }
+            .palette-title { margin-bottom: 21px; font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+            .gradient-container { display: flex; gap: 13px; }
+            .gradient-card { flex: 1 1 0; min-width: 0; height: 233px; padding: 21px 0; border-radius: 13px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; transition: transform 180ms, box-shadow 180ms; }
             .gradient-card:hover { transform: translateY(-5px); box-shadow: 0 8px 21px -8px rgba(0, 0, 0, 0.34); }
             .gradient-name { display: none; }
             .color-code-container { position: relative; }
-            .color-code { writing-mode: vertical-rl; border: 0; background: none; cursor: pointer; font: 500 11px ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; border-radius: 5px; }
+            .color-code { border: 0; background: none; cursor: pointer; font: 500 12px ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; border-radius: 5px; }
             .copy-notification { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 3px 8px; border-radius: 999px; background: var(--ink); color: var(--neon); font-size: 11px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 180ms; z-index: 2; }
             .copy-notification.show { opacity: 1; }
             .footer { padding: 8px 21px 34px; color: var(--muted); font-size: 11px; letter-spacing: 0.08em; }
@@ -51,6 +51,7 @@
                 .header, .content { padding-left: 13px; padding-right: 13px; }
                 .header h1, .header p { display: none; }
                 .palette-section { padding: 13px; }
+                .gradient-container { gap: 8px; }
             }
             @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
         </style>
@@ -2402,7 +2403,7 @@
                 container.className = 'gradient-container';
 
                 // shortcut: count is fixed at creation, so a resized window only stretches the cards; regenerate on resize if that matters
-                const count = Math.max(5, Math.floor((document.documentElement.clientWidth - 79) / 60));
+                const count = Math.max(3, Math.floor((document.documentElement.clientWidth - 97) / 102));
                 const baseColors = Array.from({ length: count }, randomColor);
 
                 for (let i = 0; i < count; i++) {
