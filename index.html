@@ -7,365 +7,52 @@
         <title>ChromaFlow - Gradient Palette Design</title>
         <meta name="google-site-verification" content="h1pChbUwl-6WQEN05g6200trMUi5ymx6Y4GdmeoIFFM" />
         <style>
-            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
-            @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap');
-
-            * {
-                margin: 0;
-                padding: 0;
-                box-sizing: border-box;
+            :root {
+                --neon: #39FF14;
+                --neon-600: #1FB405;
+                --focus: #1A8507;
+                --ink: #1D1D1F;
+                --muted: #6E6E73;
+                --card: #F5F5F7;
+                --hover: #EBEBEF;
+                --line: rgba(0, 0, 0, 0.07);
             }
+            * { margin: 0; padding: 0; box-sizing: border-box; }
+            body { background: #fff; color: var(--ink); font: 13px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+            :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-            body {
-                //font-family: 'Inter', sans-serif;
-                font-family: 'IBM Plex Mono', monospace;
-                background-color: transparent;
-                color: #333;
-                padding: 0;
-                margin: 0;
-                min-height: 100vh;
-                overflow-x: hidden;
+            .header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 13px; padding: 13px 21px; background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(13px); border-bottom: 1px solid var(--line); }
+            .mark { width: 34px; height: 34px; border-radius: 8px; background: var(--ink); display: grid; place-items: center; flex: none; }
+            .live { width: 8px; height: 8px; border-radius: 50%; background: var(--neon); box-shadow: 0 0 8px var(--neon); }
+            .header h1 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+            .header p { color: var(--muted); border-left: 1px solid var(--line); padding-left: 13px; }
+            .spacer { flex: 1; }
+            .btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 13px; border: 0; border-radius: 999px; font: inherit; font-weight: 500; color: var(--ink); background: var(--card); text-decoration: none; white-space: nowrap; cursor: pointer; }
+            .btn:hover { background: var(--hover); }
+            .btn.primary { background: var(--ink); color: #fff; font-weight: 600; }
+            .btn.primary:hover { filter: brightness(1.4); }
+            .btn.primary b { color: var(--neon); }
+
+            .content { padding: 21px; display: grid; gap: 13px; }
+            .palette-section { background: var(--card); border-radius: 20px; padding: 13px 21px 21px; opacity: 0; transform: translateY(8px); transition: opacity 240ms, transform 240ms; }
+            .palette-section.visible { opacity: 1; transform: none; }
+            .palette-title { margin-bottom: 8px; font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+            .gradient-container { display: flex; gap: 5px; }
+            .gradient-card { flex: 1 1 0; min-width: 0; height: 233px; padding: 13px 0; border-radius: 13px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; transition: transform 180ms, box-shadow 180ms; }
+            .gradient-card:hover { transform: translateY(-5px); box-shadow: 0 8px 21px -8px rgba(0, 0, 0, 0.34); }
+            .gradient-name { display: none; }
+            .color-code-container { position: relative; }
+            .color-code { writing-mode: vertical-rl; border: 0; background: none; cursor: pointer; font: 500 11px ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; border-radius: 5px; }
+            .copy-notification { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 3px 8px; border-radius: 999px; background: var(--ink); color: var(--neon); font-size: 11px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 180ms; z-index: 2; }
+            .copy-notification.show { opacity: 1; }
+            .footer { padding: 8px 21px 34px; color: var(--muted); font-size: 11px; letter-spacing: 0.08em; }
+
+            @media (max-width: 600px) {
+                .header, .content { padding-left: 13px; padding-right: 13px; }
+                .header p { display: none; }
+                .palette-section { padding: 13px; }
             }
-
-            .header {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                padding: 20px 40px;
-                position: fixed;
-                top: 0;
-                left: 0;
-                right: 0;
-                z-index: 100;
-                background: rgba(255, 255, 255, 0.9);
-                backdrop-filter: blur(10px);
-                border-bottom: 1px solid #eee;
-                transition: all 0.3s ease;
-            }
-
-            .header.scrolled {
-                padding: 15px 40px;
-                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            }
-
-            .profile h1 {
-                font-size: 24px;
-                font-weight: 600;
-                color: #333;
-                margin-bottom: 5px;
-                transition: all 0.3s ease;
-            }
-
-            .profile p {
-                font-size: 16px;
-                color: #666;
-                transition: all 0.3s ease;
-            }
-
-            .logo {
-                color: #333;
-                font-size: 32px;
-                font-weight: bold;
-                transition: all 0.3s ease;
-            }
-            #github-link {
-
-                font-size: 22px;
-
-
-            }
-
-
-            @keyframes spin {
-            0%   { content: "⣾"; }
-            12.5%{ content: "⣽"; }
-            25%  { content: "⣻"; }
-            37.5%{ content: "⢿"; }
-            50%  { content: "⡿"; }
-            62.5%{ content: "⣟"; }
-            75%  { content: "⣯"; }
-            87.5%{ content: "⣷"; }
-            100% { content: "⣾"; }
-            }
-
-            #chromaflow-spinner::after {
-            content: "⣾";
-            animation: spin 1s steps(1) infinite;
-            display: inline-block;
-            }
-
-            @keyframes color-shift {
-            0%   { color: #ff4d4d; } /* Red */
-            25%  { color: #4dff4d; } /* Green */
-            50%  { color: #4d4dff; } /* Blue */
-            75%  { color: #ff4dff; } /* Magenta */
-            100% { color: #ff4d4d; } /* Back to red */
-            }
-
-            #chromaflow-spinner {
-            animation: color-shift 3s linear infinite;
-            }
-
-            .controls {
-                display: flex;
-                justify-content: center;
-                padding: 15px;
-                position: fixed;
-                bottom: 0;
-                left: 0;
-                right: 0;
-                z-index: 100;
-                background: rgba(255, 255, 255, 0.9);
-                backdrop-filter: blur(10px);
-                border-top: 1px solid #eee;
-            }
-
-            button {
-                background-color: #4A6FFF;
-                color: white;
-                border: none;
-                padding: 10px 20px;
-                border-radius: 4px;
-                font-weight: 500;
-                cursor: pointer;
-                transition: all 0.2s ease;
-            }
-
-            button:hover {
-                background-color: #3A5FEF;
-                transform: translateY(-2px);
-            }
-
-
-            .tech-button-terminal {
-                /* Base styling */
-                font-family: 'JetBrains Mono', 'Fira Code', monospace;
-                font-size: 14px;
-                font-weight: 500;
-                text-transform: uppercase;
-                letter-spacing: 1px;
-
-                /* Dimensions and spacing */
-                padding: 12px 24px;
-                margin: 8px 0;
-
-                /* Terminal design with #555555 color */
-                background-color: #ffffff;
-                color: #555555;
-                border: 2px solid #555555;
-                border-radius: 0; /* Sharp corners for terminal feel */
-
-                /* Technical effects */
-                box-shadow: 4px 4px 0 #555555;
-                text-shadow: none;
-
-                /* Interactive elements */
-                cursor: pointer;
-                transition: all 0.1s ease;
-                position: relative;
-            }
-
-            /* Hover state */
-            .tech-button-terminal:hover {
-                background-color: #ffffff;
-                color: #141414;
-                border-color: #777777;
-                box-shadow: 2px 2px #777777;
-                transform: translate(2px, 2px);
-            }
-
-            /* Active/pressed state */
-            .tech-button-terminal:active {
-                box-shadow: 0px 0px #777777;
-                transform: translate(4px,4px);
-                box-shadow: none;
-            }
-
-            /* Terminal cursor effect */
-            .tech-button-terminal::after {
-                content: '_';
-                animation: blink 1s step-end infinite;
-            }
-
-            @keyframes blink {
-                0%, 100% { opacity: 1; }
-                50% { opacity: 0; }
-            }
-
-            @keyframes blink {
-                0%, 100% { opacity: 1; }
-                50% { opacity: 0; }
-            }
-
-            .tech-button[data-command]::before {
-                content: attr(data-command);
-                position: absolute;
-                top: -20px;
-                left: 0;
-                font-size: 11px;
-                opacity: 0.7;
-                color: #A0E0C0;
-            }
-
-            .content {
-                padding-top: 100px;
-                padding-bottom: 80px;
-            }
-
-            .palette-section {
-                margin-bottom: 55px;
-                opacity: 0;
-                transform: translateY(20px);
-                transition: all 0.4s ease;
-            }
-
-            .palette-section.visible {
-                opacity: 1;
-                transform: translateY(0);
-            }
-
-            .palette-title {
-                text-align: center;
-                color: #333;
-                margin-bottom: 20px;
-                font-size: 20px;
-                font-weight: 500;
-            }
-
-            .gradient-container {
-                display: flex;
-                flex-direction: column;
-                gap: 21px;
-                padding: 0 21px;
-            }
-
-            .gradient-card {
-                width: 100%;
-                aspect-ratio: 1.618;
-                border-radius: 21px;
-                display: flex;
-                flex-direction: column;
-                justify-content: space-between;
-                padding: 34px 0;
-                text-align: center;
-                overflow: hidden;
-                position: relative;
-                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-                transition: all 0.3s ease;
-            }
-
-            .gradient-card:hover {
-                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
-                transform: translateY(-5px);
-            }
-
-            .color-code-container {
-                position: relative;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                margin: 0 15px;
-                margin-bottom: 20px;
-            }
-
-            .color-code {
-                font-size: 16px;
-                font-weight: 500;
-                color: #555;
-                padding: 10px;
-                text-transform: uppercase;
-
-            }
-
-            .copy-icon {
-                position: absolute;
-                right: 8px;
-                top: 50%;
-                transform: translateY(-50%);
-                width: 16px;
-                height: 16px;
-                opacity: 0.6;
-                cursor: pointer;
-                transition: all 0.2s ease;
-                z-index: 3;
-            }
-
-            .copy-icon:hover {
-                opacity: 1;
-            }
-
-            .copy-notification {
-                position: absolute;
-                top: -30px;
-                left: 50%;
-                transform: translateX(-50%);
-                background-color: rgba(0, 0, 0, 0.8);
-                color: white;
-                padding: 5px 10px;
-                border-radius: 4px;
-                font-size: 12px;
-                opacity: 0;
-                transition: opacity 0.3s ease;
-                pointer-events: none;
-            }
-
-            .copy-notification.show {
-                opacity: 1;
-            }
-
-            .gradient-name {
-                writing-mode: vertical-rl;
-                transform: rotate(180deg);
-                font-size: 18px;
-                font-weight: 500;
-                color: #555;
-                text-align: center;
-                margin: 0 auto;
-                letter-spacing: 1px;
-            }
-
-            /* dense view: as many narrow golden cards per line as the screen holds */
-            .palette-section { margin-bottom: 21px; }
-            .palette-title { margin-bottom: 8px; font-size: 13px; }
-            .gradient-container { flex-direction: row; gap: 5px; }
-            .gradient-card { flex: 1 1 0; min-width: 0; aspect-ratio: auto; height: 233px; border-radius: 8px; padding: 13px 0; }
-            .color-code-container { margin: 0; }
-            .color-code { writing-mode: vertical-rl; font-size: 11px; padding: 0; cursor: pointer; }
-            .copy-icon, .gradient-name { display: none; }
-            .copy-notification { writing-mode: vertical-rl; }
-
-            .footer {
-                display: flex;
-                justify-content: space-between;
-                padding: 20px 40px;
-                color: #666;
-                font-size: 14px;
-                margin-top: 40px;
-                border-top: 1px solid #eee;
-            }
-
-            .hashtag {
-                text-transform: uppercase;
-                letter-spacing: 1px;
-            }
-
-            .description {
-                text-transform: uppercase;
-                letter-spacing: 1px;
-            }
-
-            /* Meta tags for SEO */
-            meta[name="title"] {
-                content: "ChromaFlow - Beautiful Gradient Palettes with Pantone Colors";
-            }
-
-            meta[name="description"] {
-                content: "Discover and explore stunning gradient combinations with our interactive palette generator featuring authentic Pantone color names for designers and developers.";
-            }
-
-            meta[name="keywords"] {
-                content: "gradient palette, color gradients, Pantone colors, gradient generator, color combinations, design tools, web design colors, UI color palettes";
-            }
+            @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
         </style>
 
         <!-- Primary Meta Tags -->
@@ -392,33 +79,22 @@
     </head>
 
     <body>
-        <div class="header" id="header">
-            <div class="profile">
-                <h1>ChromaFlow</h1>
-                <p>Gradient Palette Generator</p>
-            </div>
-            <p>Love this tool? <a href="https://github.com/lathanao/chromaflow" target="_blank">Star the repo on GitHub</a>!</p>
-            <div class="logo" id="chromaflow-spinner">
+        <header class="header" id="header">
+            <span class="mark"><span class="live"></span></span>
+            <h1>ChromaFlow</h1>
+            <p>Gradient palettes</p>
+            <span class="spacer"></span>
+            <a class="btn" href="https://github.com/Tanguy-SALMON/ChromaFlow" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <button type="button" id="generateMore" class="btn primary"><b>+</b> New palette</button>
+        </header>
 
-                <a href="https://github.com/lathanao/chromaflow" target="_blank" rel="noopener noreferrer" id="github-link"
-                style="display: inline-block; padding: 8px 12px; background: #24292e; color: white; border-radius: 4px; text-decoration: none; font-family: Arial, sans-serif;">
-                <svg height="16" viewBox="0 0 16 16" width="16" style="vertical-align: middle; margin-right: 6px;">
-                    <path fill="currentColor"
-                        d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z">
-                    </path>
-                </svg>
-                GitHub
-            </a></div>
-
-        </div>
-
-        <div class="content" id="content">
+        <main class="content" id="content">
             <!-- Palette sections will be generated by JavaScript -->
-        </div>
+        </main>
 
-        <div class="controls">
-            <button id="generateMore" class="tech-button-terminal">Generate Palettes x 5</button>
-        </div>
+        <footer class="footer">#CHROMAFLOW · GRADIENT PALETTE GENERATOR</footer>
+
+        
 
         <script>
             // Function to generate random hex color
@@ -2580,22 +2256,6 @@
                 { "name": "Blizzard", "hex": "#ffffff" }
             ];
 
-            // Function to create a copy icon SVG
-            function createCopyIcon() {
-                const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-                svg.setAttribute("class", "copy-icon");
-                svg.setAttribute("viewBox", "0 0 24 24");
-                svg.setAttribute("width", "16");
-                svg.setAttribute("height", "16");
-
-                const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-                path.setAttribute("d", "M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z");
-                path.setAttribute("fill", "currentColor");
-
-                svg.appendChild(path);
-                return svg;
-            }
-
             function hexToRgb(hex) {
                 hex = hex.replace('#', '');
                 return {
@@ -2637,20 +2297,20 @@
                 const container = document.createElement('div');
                 container.className = 'color-code-container';
 
-                const colorCode = document.createElement('div');
+                const colorCode = document.createElement('button');
+                colorCode.type = 'button';
                 colorCode.className = 'color-code';
                 colorCode.textContent = color;
                 colorCode.style.color = contrastColor;
 
-                const copyIcon = createCopyIcon();
-                copyIcon.style.color = contrastColor;
+                
 
                 const notification = document.createElement('div');
                 notification.className = 'copy-notification';
                 notification.textContent = 'Copied!';
 
                 container.appendChild(colorCode);
-                container.appendChild(copyIcon);
+                
                 container.appendChild(notification);
 
                 // Add click event to copy color code
@@ -2664,7 +2324,7 @@
                 };
 
                 colorCode.addEventListener('click', copyColor);
-                copyIcon.addEventListener('click', copyColor);
+                
 
                 return container;
             }
@@ -2734,14 +2394,14 @@
 
                 const title = document.createElement('h2');
                 title.className = 'palette-title';
-                title.textContent = `Palette #${index + 1}`;
+                title.textContent = `Palette ${index + 1}`;
                 section.appendChild(title);
 
                 const container = document.createElement('div');
                 container.className = 'gradient-container';
 
                 // shortcut: count is fixed at creation, so a resized window only stretches the cards; regenerate on resize if that matters
-                const count = Math.max(5, Math.floor((document.documentElement.clientWidth - 37) / 60));
+                const count = Math.max(5, Math.floor((document.documentElement.clientWidth - 79) / 60));
                 const baseColors = Array.from({ length: count }, randomColor);
 
                 for (let i = 0; i < count; i++) {
@@ -2821,23 +2481,6 @@
                     // Scroll to the new section
                     newSection.scrollIntoView({ behavior: 'smooth' });
                 });
-                document.getElementById('chromaflow-spinner').addEventListener('click', () => {
-                    const newSection = addPaletteSection();
-                    // Scroll to the new section
-                    newSection.scrollIntoView({ behavior: 'smooth' });
-                });
-
-            });
-
-            // Add footer after content is loaded
-            window.addEventListener('load', () => {
-                const footer = document.createElement('div');
-                footer.className = 'footer';
-                footer.innerHTML = `
-                <div class="hashtag">#chromaflow</div>
-                <div class="description">GRADIENT PALETTE GENERATOR</div>
-            `;
-                document.getElementById('content').appendChild(footer);
             });
         </script>
     </body>
