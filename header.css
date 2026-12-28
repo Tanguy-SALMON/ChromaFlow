@@ -9,3 +9,16 @@
     .nav { order: 1; width: 100%; margin: 0; overflow-x: auto; }
     .header .home { margin-right: auto; }
 }
+
+/* menu icons: masks, so they take the link's text colour */
+.nav a { gap: 7px; }
+.nav a::before { content: ""; width: 15px; height: 15px; flex: none; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+.nav a[href="#"], .nav a[href="index.html"] { --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Crect%20x%3D%271%27%20y%3D%273%27%20width%3D%274%27%20height%3D%2712%27%20rx%3D%272%27/%3E%3Crect%20x%3D%276%27%20y%3D%271%27%20width%3D%274%27%20height%3D%2714%27%20rx%3D%272%27/%3E%3Crect%20x%3D%2711%27%20y%3D%272%27%20width%3D%274%27%20height%3D%2711%27%20rx%3D%272%27/%3E%3C/svg%3E"); }
+.nav a[href$="#three"] { --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Ccircle%20cx%3D%278%27%20cy%3D%274%27%20r%3D%273.5%27/%3E%3Ccircle%20cx%3D%274%27%20cy%3D%2711.5%27%20r%3D%273.5%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2711.5%27%20r%3D%273.5%27/%3E%3C/svg%3E"); }
+.nav a[href$="#saved"] { --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20d%3D%27M8%2015C3.5%2011.8%201%209%201%205.8%201%203.5%202.7%202%204.7%202%206.1%202%207.3%202.8%208%204c.7-1.2%201.9-2%203.3-2C13.3%202%2015%203.5%2015%205.8%2015%209%2012.500%2011.8%208%2015z%27/%3E%3C/svg%3E"); }
+.nav a[href="paletter.html"] { --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20d%3D%27M1%202.5C3.5%201.5%205.800%201.8%207.4%203v11.5c-1.6-1-3.9-1.3-6.400-.5zM15%202.5C12.5%201.5%2010.2%201.8%208.600%203v11.5c1.6-1%203.9-1.3%206.400-.5z%27/%3E%3C/svg%3E"); }
+.nav a[href*="github.com"] { --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20d%3D%27M8%200C3.58%200%200%203.58%200%208c0%203.54%202.29%206.53%205.47%207.59.4.07.55-.17.55-.38%200-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01%201.08.58%201.23.82.72%201.21%201.87.87%202.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95%200-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12%200%200%20.67-.21%202.2.82.64-.18%201.32-.27%202-.27s1.36.09%202%20.27c1.53-1.04%202.2-.82%202.2-.82.44%201.1.16%201.92.08%202.12.51.56.82%201.27.82%202.15%200%203.07-1.87%203.75-3.65%203.95.29.25.54.73.54%201.48%200%201.07-.01%201.93-.01%202.2%200%20.21.15.46.55.38A8.01%208.01%200%200%200%2016%208c0-4.42-3.58-8-8-8z%27/%3E%3C/svg%3E"); }
+@media (max-width: 600px) {
+    .nav { justify-content: space-between; }
+    .nav a { flex-direction: column; justify-content: center; gap: 3px; height: 46px; padding: 0 8px; border-radius: 13px; font-size: 11px; }
+}
