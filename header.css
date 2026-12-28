@@ -22,3 +22,6 @@
     .nav { justify-content: space-between; }
     .nav a { flex-direction: column; justify-content: center; gap: 3px; height: 46px; padding: 0 8px; border-radius: 13px; font-size: 11px; }
 }
+
+/* on the 2 or 3 colour page, the menu offers only the other one */
+#gradientsLink[aria-current], #modeLink[aria-current] { display: none; }
