@@ -88,7 +88,7 @@ var colorsWithHex = [
     { "name": "Rapids", "hex": "#1188cc" },
     { "name": "Sea Green", "hex": "#119988" },
     { "name": "Cyan Blue", "hex": "#11aacc" },
-    { "name": "Tiffany Blue", "hex": "#11bbbb" },
+    { "name": "Robin Egg Turquoise", "hex": "#11bbbb" },
     { "name": "Malachite", "hex": "#11dd55" },
     { "name": "Neon Aqua", "hex": "#11ffff" },
     { "name": "Black Cherry", "hex": "#221111" },
