@@ -20,7 +20,7 @@
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">
         <meta name="twitter:card" content="summary_large_image">
-        <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "ChromaFlow", "url": "https://tanguy-salmon.github.io/ChromaFlow/", "description": "Free online CSS gradient generator: random gradient palettes with hex codes, built from any base colour. Copy CSS, save favourites, no sign-up.", "applicationCategory": "DesignApplication", "operatingSystem": "Any web browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Tanguy SALMON"}, "sameAs": "https://github.com/Tanguy-SALMON/ChromaFlow"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I make a gradient with ChromaFlow?", "acceptedAnswer": {"@type": "Answer", "text": "Open the page: random CSS gradient palettes are generated as you scroll. Click a hex code to copy it, or click a gradient to save it."}}, {"@type": "Question", "name": "Can every gradient start from my own colour?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Pick a base colour: the top of every gradient keeps its hue and the other colour is random. The Variation slider changes saturation and lightness by 0 to 60 percent."}}, {"@type": "Question", "name": "Where are my saved gradients?", "acceptedAnswer": {"@type": "Answer", "text": "In your own browser (localStorage). Nothing is sent to a server. Open \"Saved\" to copy their CSS or remove them."}}, {"@type": "Question", "name": "Is ChromaFlow free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is free and open source, runs entirely in the browser and needs no account."}}]}]}</script>
+        <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "ChromaFlow", "url": "https://tanguy-salmon.github.io/ChromaFlow/", "description": "Free online CSS gradient generator: random gradient palettes with hex codes, built from any base colour. Copy CSS, save favourites, no sign-up.", "applicationCategory": "DesignApplication", "operatingSystem": "Any web browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Tanguy SALMON"}, "sameAs": "https://github.com/Tanguy-SALMON/ChromaFlow"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I make a gradient with ChromaFlow?", "acceptedAnswer": {"@type": "Answer", "text": "Open the page: random CSS gradient palettes are generated as you scroll. Click a hex code to copy it, or click a gradient to save it."}}, {"@type": "Question", "name": "Can every gradient start from my own colour?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Pick a base colour: the top of every gradient keeps its hue and the other colour is random. The Variation slider changes saturation and lightness by 0 to 60 percent."}}, {"@type": "Question", "name": "Where are my saved gradients?", "acceptedAnswer": {"@type": "Answer", "text": "In your own browser (localStorage). Nothing is sent to a server. Open \"Saved\" to copy their CSS or remove them."}}, {"@type": "Question", "name": "Is ChromaFlow free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is free, with its source code on GitHub, runs entirely in the browser and needs no account."}}]}]}</script>
         <meta name="google-site-verification" content="h1pChbUwl-6WQEN05g6200trMUi5ymx6Y4GdmeoIFFM" />
         <style>
             :root {
@@ -121,7 +121,7 @@
                 <h3>Where are my saved gradients?</h3>
                 <p>In your own browser (localStorage). Nothing is sent to a server. Open &quot;Saved&quot; to copy their CSS or remove them.</p>
                 <h3>Is ChromaFlow free?</h3>
-                <p>Yes. It is free and open source, runs entirely in the browser and needs no account.</p>
+                <p>Yes. It is free, with its source code on GitHub, runs entirely in the browser and needs no account.</p>
             </details>
         </section>
 
@@ -2623,7 +2623,6 @@
             // Initialize with some palette sections
             document.addEventListener('DOMContentLoaded', () => {
                 const regenerate = () => {
-                    showGradients();
                     document.getElementById('content').replaceChildren();
                     window.scrollTo(0, 0);
                     for (let i = 0; i < 8; i++) {
@@ -2638,6 +2637,7 @@
                 const applyBase = () => {
                     base = hexToBase(picker.value);
                     reset.hidden = false;
+                    showGradients();
                     regenerate();
                 };
                 // opening the picker applies the shown colour too: 'change' does not fire for an unchanged value
@@ -2649,6 +2649,7 @@
                 reset.addEventListener('click', () => {
                     base = null;
                     reset.hidden = true;
+                    showGradients();
                     regenerate();
                 });
 
