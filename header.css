@@ -25,3 +25,13 @@
 
 /* on the 2 or 3 colour page, the menu offers only the other one */
 #gradientsLink[aria-current], #modeLink[aria-current] { display: none; }
+
+/* one left and right margin: the nav and the text line up with the gradients inside their wrapper (21px gap + 34px padding) */
+.header, .about { padding-left: 55px; padding-right: 55px; }
+.hue-section, .stats { padding-left: 34px; padding-right: 34px; }
+/* no wrapper around these lists, so they take the whole margin themselves */
+.content.saved-view, body:not(:has(.about)) .content { padding-left: 55px; padding-right: 55px; }
+@media (max-width: 600px) {
+    .header, .about, .content.saved-view, body:not(:has(.about)) .content { padding-left: 26px; padding-right: 26px; }
+    .palette-section, .hue-section, .stats { padding-left: 13px; padding-right: 13px; }
+}
