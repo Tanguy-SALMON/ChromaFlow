@@ -159,6 +159,43 @@
         })).sort((a, b) => a.hsl[0] - b.hsl[0]);
     }
 
+    // CIELAB, where distance roughly matches how different two colours look
+    function toLab(hex) {
+        const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+            .map(v => v > 0.04045 ? ((v + 0.055) / 1.055) ** 2.4 : v / 12.92);
+        const f = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+        const x = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047), y = f(0.2126 * r + 0.7152 * g + 0.0722 * b), z = f((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883);
+        return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+    }
+
+    // Order colours so neighbouring steps stay small and even: start at the darkest, take the nearest
+    // next, then untangle (2-opt). Costs are squared, so one big jump weighs more than several small steps.
+    function evenPath(colors) {
+        const rest = colors.map(color => ({ color, lab: toLab(color.hex) })).sort((a, b) => a.lab[0] - b.lab[0]);
+        const cost = (a, b) => (a.lab[0] - b.lab[0]) ** 2 + (a.lab[1] - b.lab[1]) ** 2 + (a.lab[2] - b.lab[2]) ** 2;
+        const path = rest.splice(0, 1);
+        while (rest.length) {
+            const last = path[path.length - 1];
+            let best = 0;
+            for (let i = 1; i < rest.length; i++) if (cost(last, rest[i]) < cost(last, rest[best])) best = i;
+            path.push(...rest.splice(best, 1));
+        }
+        for (let pass = 0, improved = true; improved && pass < 12; pass++) {
+            improved = false;
+            for (let i = 1; i < path.length - 1; i++) {
+                for (let k = i + 1; k < path.length; k++) {
+                    const before = cost(path[i - 1], path[i]) + (path[k + 1] ? cost(path[k], path[k + 1]) : 0);
+                    const after = cost(path[i - 1], path[k]) + (path[k + 1] ? cost(path[i], path[k + 1]) : 0);
+                    if (after < before - 1e-6) {
+                        for (let x = i, y = k; x < y; x++, y--) [path[x], path[y]] = [path[y], path[x]];
+                        improved = true;
+                    }
+                }
+            }
+        }
+        return path.map(p => p.color);
+    }
+
     // Group colors by hue ranges; near-greys have no meaningful hue
     function groupColorsByHue(colors) {
         const group = (color) => ({ color, colors: [] });
@@ -172,22 +209,8 @@
             groups[name].colors.push(color);
         });
 
-        // sections follow the rainbow; inside one, vivid colours run dark to light, then the
-        // greyed ones run back light to dark, so each block is a smooth ramp
-        const lightness = ({ hex }) => {
-            const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-            return 0.299 * r + 0.587 * g + 0.114 * b;
-        };
-        const vivid = ({ hex }) => {
-            const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-            return Math.max(...rgb) - Math.min(...rgb) >= 110;
-        };
-        Object.entries(groups).forEach(([name, g]) => {
-            const ramp = list => list.sort((x, y) => lightness(x) - lightness(y));
-            g.colors = name === 'Neutral'
-                ? ramp(g.colors)
-                : [...ramp(g.colors.filter(vivid)), ...ramp(g.colors.filter(c => !vivid(c))).reverse()];
-        });
+        // sections follow the rainbow; inside one, each colour sits next to the closest ones
+        Object.values(groups).forEach(g => g.colors = evenPath(g.colors));
 
         return groups;
     }
