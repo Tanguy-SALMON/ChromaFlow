@@ -2356,12 +2356,15 @@
 
                 // Add click event to copy color code
                 const copyColor = () => {
-                    navigator.clipboard.writeText(color).then(() => {
-                        notification.classList.add('show');
-                        setTimeout(() => {
-                            notification.classList.remove('show');
-                        }, 1500);
-                    });
+                    // clipboard is undefined outside secure contexts
+                    Promise.resolve()
+                        .then(() => navigator.clipboard.writeText(color))
+                        .then(() => 'Copied!', () => 'Copy failed')
+                        .then(message => {
+                            notification.textContent = message;
+                            notification.classList.add('show');
+                            setTimeout(() => notification.classList.remove('show'), 1500);
+                        });
                 };
 
                 colorCode.addEventListener('click', copyColor);
