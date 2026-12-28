@@ -28,6 +28,10 @@
             .header p { color: var(--muted); border-left: 1px solid var(--line); padding-left: 13px; }
             .spacer { flex: 1; }
             .btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 13px; border: 0; border-radius: 999px; font: inherit; font-weight: 500; color: var(--ink); background: var(--card); text-decoration: none; white-space: nowrap; cursor: pointer; }
+            #baseColor { width: 21px; height: 21px; padding: 0; border: 0; background: none; cursor: pointer; }
+            [hidden] { display: none !important; }
+            .save { width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.86); color: var(--ink); font-size: 18px; cursor: pointer; }
+            .save[aria-pressed="true"] { background: var(--ink); color: var(--neon); }
             .btn:hover { background: var(--hover); }
             .btn.primary { background: var(--ink); color: #fff; font-weight: 600; }
             .btn.primary:hover { filter: brightness(1.4); }
@@ -49,7 +53,8 @@
 
             @media (max-width: 600px) {
                 .header, .content { padding-left: 13px; padding-right: 13px; }
-                .header h1, .header p { display: none; }
+                .header h1, .header p, .header .github, .spacer { display: none; }
+                .header { flex-wrap: wrap; gap: 8px; }
                 .palette-section { padding: 13px; }
                 .gradient-container { gap: 8px; }
             }
@@ -85,8 +90,11 @@
             <h1>ChromaFlow</h1>
             <p>Gradient palettes</p>
             <span class="spacer"></span>
+            <label class="btn">Base colour <input type="color" id="baseColor" value="#e5243b"></label>
+            <button type="button" id="randomColors" class="btn" hidden>Back to random</button>
+            <a class="btn" href="saved.html">Saved</a>
             <a class="btn" href="paletter.html">Dictionary</a>
-            <a class="btn" href="https://github.com/Tanguy-SALMON/ChromaFlow" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a class="btn github" href="https://github.com/Tanguy-SALMON/ChromaFlow" target="_blank" rel="noopener noreferrer">GitHub</a>
             <button type="button" id="generateMore" class="btn primary"><b>+</b> New palette</button>
         </header>
 
@@ -98,9 +106,34 @@
 
         
 
+        <script src="saved.js"></script>
         <script>
+            // null = fully random; otherwise [hue 0-360, saturation 0-1, lightness 0-1] of the chosen colour
+            let base = null;
+
+            function hexToBase(hex) {
+                const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+                const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, l = (max + min) / 2;
+                if (!d) return [0, 0, l];
+                const h = max === r ? (g - b) / d + 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+                return [(h * 60) % 360, d / (1 - Math.abs(2 * l - 1)), l];
+            }
+
+            function hslToHex(h, s, l) {
+                const channel = n => {
+                    const k = (n + h / 30) % 12;
+                    const v = l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+                    return Math.round(v * 255).toString(16).padStart(2, '0');
+                };
+                return '#' + channel(0) + channel(8) + channel(4);
+            }
+
+            // same hue as the base, saturation and lightness moved by up to 30% either way
+            const vary = v => Math.min(1, v * (0.7 + Math.random() * 0.6));
+
             // Function to generate random hex color
             function randomColor() {
+                if (base) return hslToHex(base[0], vary(base[1]), vary(base[2]));
                 return '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
             }
 
@@ -2357,9 +2390,23 @@
 
                 const colorCode2Container = createColorCodeContainer(color2, getContrastColor(color2));
 
+                const save = document.createElement('button');
+                save.type = 'button';
+                save.className = 'save';
+                save.setAttribute('aria-label', `Save gradient ${color1} to ${color2}`);
+                const showSaved = on => {
+                    save.textContent = on ? '♥' : '♡';
+                    save.setAttribute('aria-pressed', on);
+                };
+                showSaved(isSaved(color1, color2));
+                save.addEventListener('click', () => showSaved(toggleSaved(color1, color2)));
+                // lets the page refresh the heart after returning from saved.html
+                save.refresh = () => showSaved(isSaved(color1, color2));
+
                 // Append elements to card
                 card.appendChild(colorCode1Container);
                 card.appendChild(gradientName);
+                card.appendChild(save);
                 card.appendChild(colorCode2Container);
 
                 // Add third color if provided
@@ -2465,14 +2512,32 @@
 
             // Initialize with some palette sections
             document.addEventListener('DOMContentLoaded', () => {
-                // Add initial palettes
-                for (let i = 0; i < 8; i++) {
-                    const section = addPaletteSection();
-                    if (i === 0) {
-                        // Make the first section visible immediately
-                        section.classList.add('visible');
+                const regenerate = () => {
+                    document.getElementById('content').replaceChildren();
+                    window.scrollTo(0, 0);
+                    for (let i = 0; i < 8; i++) {
+                        const section = addPaletteSection();
+                        if (i === 0) section.classList.add('visible');
                     }
-                }
+                };
+                regenerate();
+
+                const picker = document.getElementById('baseColor');
+                const reset = document.getElementById('randomColors');
+                picker.addEventListener('change', () => {
+                    base = hexToBase(picker.value);
+                    reset.hidden = false;
+                    regenerate();
+                });
+                reset.addEventListener('click', () => {
+                    base = null;
+                    reset.hidden = true;
+                    regenerate();
+                });
+
+                const refreshHearts = () => document.querySelectorAll('.save').forEach(b => b.refresh());
+                window.addEventListener('pageshow', refreshHearts);
+                window.addEventListener('storage', refreshHearts);
 
                 // Add scroll event listener
                 window.addEventListener('scroll', handleScroll);

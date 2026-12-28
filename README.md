@@ -19,6 +19,8 @@ All color names are AI-generated and inspired by:
 - Provides Pantone-inspired color names
 - Copy color codes with one click
 - Infinite scroll loads more palettes as you browse
+- Pick a base colour: every gradient uses its hue, with saturation and lightness varied by ±30%
+- Save gradients with ♡ (stored in your browser) and find them on `saved.html`
 
 ## 🚀 Usage
 
