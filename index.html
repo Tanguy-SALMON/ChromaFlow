@@ -30,8 +30,9 @@
             .btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 13px; border: 0; border-radius: 999px; font: inherit; font-weight: 500; color: var(--ink); background: var(--card); text-decoration: none; white-space: nowrap; cursor: pointer; }
             #baseColor { width: 21px; height: 21px; padding: 0; border: 0; background: none; cursor: pointer; }
             [hidden] { display: none !important; }
-            .save { width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.86); color: var(--ink); font-size: 18px; cursor: pointer; }
-            .save[aria-pressed="true"] { background: var(--ink); color: var(--neon); }
+            .save { position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%); width: 24px; height: 24px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.86); color: var(--ink); font-size: 13px; cursor: pointer; opacity: 0; transition: opacity 180ms; }
+            .gradient-card:hover .save, .save:focus-visible { opacity: 1; }
+            .save[aria-pressed="true"] { opacity: 1; background: var(--ink); color: var(--neon); }
             .btn:hover { background: var(--hover); }
             .btn.primary { background: var(--ink); color: #fff; font-weight: 600; }
             .btn.primary:hover { filter: brightness(1.4); }
@@ -42,7 +43,7 @@
             .palette-section.visible { opacity: 1; transform: none; }
             .palette-title { margin-bottom: 21px; font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
             .gradient-container { display: flex; gap: 13px; }
-            .gradient-card { flex: 1 1 0; min-width: 0; height: 233px; padding: 21px 0; border-radius: 13px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; transition: transform 180ms, box-shadow 180ms; }
+            .gradient-card { flex: 1 1 0; min-width: 0; position: relative; cursor: pointer; height: 233px; padding: 21px 0 34px; border-radius: 13px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; transition: transform 180ms, box-shadow 180ms; }
             .gradient-card:hover { transform: translateY(-5px); box-shadow: 0 8px 21px -8px rgba(0, 0, 0, 0.34); }
             .gradient-name { display: none; }
             .color-code-container { position: relative; }
@@ -2405,6 +2406,10 @@
                 };
                 showSaved(isSaved(color1, color2));
                 save.addEventListener('click', () => showSaved(toggleSaved(color1, color2)));
+                // the whole gradient saves; the hex codes keep their own click (copy)
+                card.addEventListener('click', e => {
+                    if (!e.target.closest('button')) save.click();
+                });
                 // lets the page refresh the heart after returning from saved.html
                 save.refresh = () => showSaved(isSaved(color1, color2));
 
