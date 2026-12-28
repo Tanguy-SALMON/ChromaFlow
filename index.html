@@ -43,6 +43,13 @@
             .header p { color: var(--muted); border-left: 1px solid var(--line); padding-left: 13px; }
             .spacer { flex: 1; }
             .btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 13px; border: 0; border-radius: 999px; font: inherit; font-weight: 500; color: var(--ink); background: var(--card); text-decoration: none; white-space: nowrap; cursor: pointer; }
+            .effectgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+            .effectgrid button { display: grid; gap: 5px; border: 0; padding: 0 0 5px; border-radius: 13px; overflow: hidden; background: var(--card); color: var(--ink); font: inherit; font-weight: 500; cursor: pointer; }
+            .effectgrid i { display: block; aspect-ratio: 2.618; }
+            .effectgrid button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+            #effects { max-height: calc(100% - 89px); overflow-y: auto; }
+            /* textures are busy: keep the hex codes readable */
+            .gradient-card[data-textured="true"] .color-code { background: rgba(0, 0, 0, 0.55); color: #fff !important; padding: 2px 5px; }
             .dot { width: 16px; height: 16px; border-radius: 50%; background: conic-gradient(#e5484d, #f5d90a, #30a46c, #0090ff, #8e4ec6, #e5484d); box-shadow: inset 0 0 0 1px var(--line); }
             .picker { position: fixed; inset: 68px 21px auto auto; width: min(377px, calc(100% - 26px)); padding: 21px; border: 1px solid var(--line); border-radius: 20px; background: #fff; color: var(--ink); box-shadow: 0 8px 34px -8px rgba(0, 0, 0, 0.21); }
             .picker:popover-open { display: grid; gap: 13px; }
@@ -151,6 +158,7 @@
             <p>Gradient palettes</p>
             <span class="spacer"></span>
             <button type="button" class="btn gen" popovertarget="picker"><i class="dot" id="baseDot"></i>Base colour</button>
+            <button type="button" class="btn" popovertarget="effects">Effect: <b id="effectName">Clean</b></button>
             <a class="btn" href="#three" id="modeLink">3 colours</a>
             <a class="btn" href="#saved" id="savedLink">Saved</a>
             <a class="btn" href="paletter.html">Dictionary</a>
@@ -194,10 +202,16 @@
             <button type="button" id="randomColors" class="btn primary" hidden>Back to random</button>
         </div>
 
+        <div class="picker" id="effects" popover>
+            <h3>Effect</h3>
+            <div class="effectgrid" id="effectGrid"></div>
+        </div>
+
         <!-- native dialog: Escape and focus handling come with it -->
         <dialog class="panel" id="panel" aria-labelledby="panelTitle"></dialog>
 
         <script src="colors.js"></script>
+        <script src="effects.js"></script>
         <script src="saved.js"></script>
         <script src="fx.js"></script>
         <script>
@@ -326,7 +340,7 @@
                     `linear-gradient(to bottom, ${color1}, ${color2}, ${color3})` :
                     `linear-gradient(to bottom, ${color1}, ${color2})`;
 
-                card.style.background = gradientColors;
+                applyEffect(card, [color1, color2, color3].filter(Boolean));
 
                 // Create color code elements with copy functionality
                 const colorCode1Container = createColorCodeContainer(color1, getContrastColor(color1));
@@ -487,7 +501,7 @@
 
                     const preview = element('button', { type: 'button', className: 'preview', title: 'Details' });
                     preview.setAttribute('aria-label', `Details of ${title}`);
-                    preview.style.background = css;
+                    applyEffect(preview, colors);
                     preview.addEventListener('click', () => openPanel(...colors));
 
                     const chips = colors.map(hex => {
@@ -580,7 +594,7 @@
                 const temperature = ([h, s]) => !s ? 'neutral' : h < 90 || h >= 330 ? 'warm' : 'cool';
 
                 const preview = element('div', { className: 'preview' });
-                preview.style.background = css;
+                applyEffect(preview, colors);
                 const save = button('', () => {
                     toggleSaved(...colors);
                     showSave();
@@ -593,7 +607,8 @@
                         element('h2', { id: 'panelTitle', textContent: colors.map(findClosestColor).join(' to '), title: colors.map(findClosestColor).join(' to ') }),
                         button('Close', () => panel.close())),
                     preview,
-                    element('div', { className: 'row' }, save, button('Copy CSS', btn => copy(`background: ${css};`, btn))),
+                    element('div', { className: 'row' }, save, button('Copy CSS', btn => copy(`background: ${css};`, btn)),
+                        button('PNG', () => downloadPng(colors))),
                     element('section', {},
                         element('h3', { textContent: 'The gradient' }),
                         element('code', { textContent: `background: ${css};` }),
@@ -616,6 +631,32 @@
                     const section = addPaletteSection();
                     if (i === 0) section.classList.add('visible');
                 }
+            }
+
+            // the current effect as a 1080px wide golden rectangle
+            function downloadPng(colors) {
+                const canvas = paintEffect(colors, effect, 360, 582, 3);
+                element('a', { href: canvas.toDataURL('image/png'), download: `chromaflow-${effect.toLowerCase().replace(' ', '-')}-${colors.join('-').replaceAll('#', '')}.png` }).click();
+            }
+
+            function setupEffects() {
+                const name = document.getElementById('effectName');
+                const grid = document.getElementById('effectGrid');
+                const mark = () => {
+                    name.textContent = effect;
+                    grid.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.value === effect));
+                };
+                EFFECTS.forEach(option => {
+                    const sample = element('i');
+                    sample.style.background = `url(${paintEffect(['#fff0dc', '#ff8f2b', '#e8382c', '#1f4bff', '#07080f'], option, 131, 50, 2).toDataURL()}) center / cover`;
+                    const b = element('button', { type: 'button', value: option }, sample, element('span', { textContent: option }));
+                    b.addEventListener('click', () => {
+                        setEffect(option);
+                        mark();
+                    });
+                    grid.append(b);
+                });
+                mark();
             }
 
             // #saved shows the saved list instead of the palettes
@@ -725,6 +766,8 @@
                     showGradients();
                     regenerate();
                 });
+
+                setupEffects();
 
                 const panel = document.getElementById('panel');
                 panel.addEventListener('click', e => {
