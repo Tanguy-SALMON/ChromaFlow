@@ -24,6 +24,7 @@
 
             .header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 13px; padding: 13px 21px; background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(13px); border-bottom: 1px solid var(--line); }
             .mark { width: 34px; height: 34px; flex: none; }
+            .home { display: flex; align-items: center; gap: 13px; flex: none; color: inherit; text-decoration: none; }
             .header h1 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
             .header p { color: var(--muted); border-left: 1px solid var(--line); padding-left: 13px; }
             .spacer { flex: 1; }
@@ -100,8 +101,7 @@
     </head>
     <body>
         <header class="header">
-            <img class="mark" src="logo.svg" alt="" width="34" height="34">
-            <h1>ChromaFlow</h1>
+            <a class="home" href="index.html" aria-label="ChromaFlow home"><img class="mark" src="logo.svg" alt="" width="34" height="34"><h1>ChromaFlow</h1></a>
             <p>Everyday gradients</p>
             <span class="spacer"></span>
             <a class="btn" href="index.html#saved">Saved</a>
