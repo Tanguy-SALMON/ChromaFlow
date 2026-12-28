@@ -69,6 +69,25 @@
             .copy-notification { position: fixed; bottom: 21px; left: 50%; transform: translateX(-50%); padding: 8px 13px; border-radius: 999px; background: var(--ink); color: var(--neon); opacity: 0; pointer-events: none; transition: opacity 180ms; z-index: 20; }
             .copy-notification.show { opacity: 1; }
             .hidden { display: none; }
+            [hidden] { display: none !important; }
+            #mixToggle[aria-pressed="true"] { background: var(--neon); }
+            .color-card[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--ink); }
+            .tray { position: fixed; bottom: 13px; left: 50%; transform: translateX(-50%); z-index: 15; display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100% - 26px); flex-wrap: wrap; justify-content: center; padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px; background: #fff; box-shadow: 0 8px 34px -8px rgba(0, 0, 0, 0.21); }
+            .tray .chip { width: 34px; height: 34px; border: 0; border-radius: 50%; cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); }
+            .mixing { padding-bottom: 89px; }
+            .mixing .copy-notification { bottom: 89px; }
+            .mixes { width: min(987px, calc(100% - 26px)); max-height: calc(100% - 26px); margin: auto; padding: 21px; border: 0; border-radius: 20px; color: var(--ink); background: #fff; overflow-y: auto; }
+            .mixes::backdrop { background: rgba(0, 0, 0, 0.34); }
+            .mixes-head { display: flex; justify-content: space-between; align-items: center; gap: 13px; margin-bottom: 13px; }
+            .mixes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(233px, 1fr)); gap: 13px; }
+            .mix { background: var(--card); border-radius: 20px; padding: 13px; display: grid; gap: 8px; align-content: start; }
+            .mix.full { grid-column: 1 / -1; }
+            .mix i { display: block; aspect-ratio: 1.618; border-radius: 13px; }
+            .mix.full i { aspect-ratio: 2.618; }
+            .mix span { color: var(--muted); font-size: 12px; }
+            .mix div { display: flex; gap: 8px; }
+            .mix .btn { flex: 1; justify-content: center; background: #fff; }
+            .mix .btn.heart { flex: none; width: 34px; padding: 0; }
             .about { padding: 21px 21px 0; max-width: 72ch; color: var(--muted); }
             .about h2 { color: var(--ink); font-size: 21px; letter-spacing: -0.01em; }
             .about h3 { color: var(--ink); font-size: 13px; margin-top: 13px; }
@@ -89,6 +108,7 @@
             <p>Colour dictionary</p>
             <span class="spacer"></span>
             <input type="search" id="searchInput" class="search" placeholder="Search a name or #hex" aria-label="Search colours">
+            <button type="button" id="mixToggle" class="btn" aria-pressed="false">Mix colours</button>
             <a class="btn primary" href="index.html">Gradients</a>
         </header>
 
@@ -110,6 +130,9 @@
         <!-- Color sections will be generated here -->
     </div>
 </div>
+
+<div class="tray" id="tray" hidden></div>
+<dialog class="mixes" id="mixes" aria-labelledby="mixesTitle"></dialog>
 
 <div class="copy-notification" id="copyNotification" role="status">
     Color copied to clipboard!
@@ -246,6 +269,10 @@
 
         // Add click to copy functionality
         card.addEventListener('click', () => {
+            if (mixing) {
+                togglePick(color, card);
+                return;
+            }
             // clipboard is undefined outside secure contexts
             Promise.resolve()
                 .then(() => navigator.clipboard.writeText(color.hex))
@@ -360,5 +387,91 @@
                 lastY = y;
             }, { passive: true });
         </script>
+        <script src="saved.js"></script>
+    <script src="fx.js"></script>
+    <script>
+        const MAX_PICKS = 5;
+        let mixing = false;
+        const picks = []; // { color, card }
+
+        const el = (tag, props = {}, ...children) => {
+            const node = Object.assign(document.createElement(tag), props);
+            node.append(...children);
+            return node;
+        };
+        const button = (text, onClick, extra = '') => {
+            const b = el('button', { type: 'button', className: `btn ${extra}`.trim(), textContent: text });
+            b.addEventListener('click', () => onClick(b));
+            return b;
+        };
+
+        function togglePick(color, card) {
+            const i = picks.findIndex(p => p.card === card);
+            if (i >= 0) picks.splice(i, 1);
+            else if (picks.length < MAX_PICKS) picks.push({ color, card });
+            else return showCopyNotification(`${MAX_PICKS} colours at most`);
+            card.setAttribute('aria-pressed', i < 0);
+            renderTray();
+        }
+
+        function renderTray() {
+            const chips = picks.map(({ color, card }) => {
+                const chip = el('button', { type: 'button', className: 'chip', title: `Remove ${color.name}` });
+                chip.setAttribute('aria-label', `Remove ${color.name}`);
+                chip.style.background = color.hex;
+                chip.addEventListener('click', () => togglePick(color, card));
+                return chip;
+            });
+            const make = button('Mix gradients', showMixes, 'primary');
+            make.disabled = picks.length < 2;
+            const hint = picks.length < 2 ? [el('span', { textContent: `Pick ${2 - picks.length} more` })] : [];
+            document.getElementById('tray').replaceChildren(...chips, ...hint, make);
+        }
+
+        function mixCard(colors, full) {
+            const hexes = colors.map(c => c.hex);
+            const css = `background: linear-gradient(to bottom, ${hexes.join(', ')});`;
+            const preview = el('i');
+            preview.style.cssText = css;
+            const row = el('div', {}, button('Copy CSS', b => Promise.resolve()
+                // clipboard is undefined outside secure contexts
+                .then(() => navigator.clipboard.writeText(css))
+                .then(() => fxFlash(b, true), () => fxFlash(b, false))));
+            // saved gradients hold two or three colours
+            if (hexes.length <= 3) {
+                const heart = button(isSaved(...hexes) ? '♥' : '♡', b => b.textContent = toggleSaved(...hexes) ? '♥' : '♡', 'heart');
+                heart.setAttribute('aria-label', 'Save this gradient');
+                row.append(heart);
+            }
+            return el('article', { className: full ? 'mix full' : 'mix' }, preview,
+                el('span', { textContent: colors.map(c => c.name).join(' → ') }), row);
+        }
+
+        function showMixes() {
+            const colors = picks.map(p => p.color);
+            const dialog = document.getElementById('mixes');
+            const cards = [mixCard(colors, true)];
+            if (colors.length > 2) {
+                colors.forEach((a, i) => colors.slice(i + 1).forEach(b => cards.push(mixCard([a, b]))));
+            }
+            dialog.replaceChildren(
+                el('div', { className: 'mixes-head' }, el('h2', { id: 'mixesTitle', textContent: 'Your gradient mix' }), button('Close', () => dialog.close())),
+                el('div', { className: 'mixes-grid' }, ...cards));
+            dialog.showModal();
+        }
+
+        document.getElementById('mixToggle').addEventListener('click', e => {
+            mixing = !mixing;
+            e.currentTarget.setAttribute('aria-pressed', mixing);
+            e.currentTarget.textContent = mixing ? 'Done mixing' : 'Mix colours';
+            document.body.classList.toggle('mixing', mixing);
+            document.getElementById('tray').hidden = !mixing;
+            if (!mixing) {
+                picks.forEach(p => p.card.removeAttribute('aria-pressed'));
+                picks.length = 0;
+            }
+            renderTray();
+        });
+    </script>
     </body>
 </html>
