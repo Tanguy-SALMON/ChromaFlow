@@ -66,9 +66,11 @@
             .header.hide:not(:has(:focus-visible)) { transform: translateY(-100%); }
             .panel { width: min(377px, 100%); max-width: 100%; height: 100%; max-height: 100%; margin: 0 0 0 auto; padding: 13px; border: 0; border-radius: 20px 0 0 20px; color: var(--ink); background: #fff; overflow-y: auto; box-shadow: -8px 0 34px rgba(0, 0, 0, 0.14); font-size: 12px; }
             .panel::backdrop { background: rgba(0, 0, 0, 0.21); }
-            .panel > * + * { margin-top: 8px; }
+            /* fills the screen height: the colour blocks share whatever room is left */
+            .panel[open] { display: flex; flex-direction: column; gap: 8px; line-height: 1.35; }
+            .panel > * { flex: none; }
             .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 13px; }
-            .panel h2 { font-size: 15px; letter-spacing: -0.01em; }
+            .panel h2 { font-size: 15px; letter-spacing: -0.01em; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
             .panel h3 { font-size: 10px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
             .panel .preview { aspect-ratio: auto; height: 72px; }
             .panel section { background: var(--card); border-radius: 13px; padding: 8px 13px; min-width: 0; }
@@ -79,11 +81,10 @@
             .panel dt { color: var(--muted); }
             .panel dd { text-align: right; font-variant-numeric: tabular-nums; }
             .panel code { display: block; font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 5px; word-break: break-all; }
-            .colors { display: grid; gap: 8px; }
-            .swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
-            .swatch { border: 0; padding: 0; overflow: hidden; border-radius: 13px; background: #fff; color: var(--ink); font: inherit; font-size: 11px; text-align: left; cursor: pointer; }
-            .swatch i { display: block; height: 34px; }
-            .swatch span { display: block; padding: 1px 5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+            .panel > .colors { flex: 1 0 auto; display: flex; flex-direction: column; gap: 8px; }
+            .colors section { flex: 1; display: flex; flex-direction: column; }
+            .swatches { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 5px; }
+            .swatch { min-height: 24px; border: 0; border-radius: 8px; padding: 3px 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: inherit; font-size: 11px; cursor: pointer; }
             @media (hover: none) { .save { opacity: 1; } }
             .btn:hover { background: var(--hover); }
             .btn.primary { background: var(--ink); color: #fff; font-weight: 600; }
@@ -524,13 +525,12 @@
 
             const facts = rows => element('dl', {}, ...rows.flatMap(([k, v]) => [element('dt', { textContent: k }), element('dd', { textContent: v })]));
 
+            // a pill in the colour itself; the hex is in the tooltip and is what gets copied
             function swatch(color) {
-                const chip = element('i');
-                chip.style.background = color.hex;
-                const hex = element('span', { textContent: color.hex.toUpperCase() });
-                const b = element('button', { type: 'button', className: 'swatch', title: `Copy ${color.name} ${color.hex}` },
-                    chip, element('span', { textContent: color.name }), hex);
-                b.addEventListener('click', () => copy(color.hex, hex));
+                const b = element('button', { type: 'button', className: 'swatch', title: `${color.name} ${color.hex.toUpperCase()} (click to copy)`, textContent: color.name });
+                b.style.background = color.hex;
+                b.style.color = getContrastColor(color.hex);
+                b.addEventListener('click', () => copy(color.hex, b));
                 return b;
             }
 
@@ -573,7 +573,7 @@
 
                 panel.replaceChildren(
                     element('div', { className: 'panel-head' },
-                        element('h2', { id: 'panelTitle', textContent: colors.map(findClosestColor).join(' to ') }),
+                        element('h2', { id: 'panelTitle', textContent: colors.map(findClosestColor).join(' to '), title: colors.map(findClosestColor).join(' to ') }),
                         button('Close', () => panel.close())),
                     preview,
                     element('div', { className: 'row' }, save, button('Copy CSS', btn => copy(`background: ${css};`, btn))),
