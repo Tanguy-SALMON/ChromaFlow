@@ -100,16 +100,22 @@
                 .spacer { display: none; }
             }
         </style>
+        <link rel="stylesheet" href="header.css">
         <link rel="stylesheet" href="fx.css">
     </head>
     <body>
         <header class="header">
             <a class="home" href="index.html" aria-label="ChromaFlow home"><img class="mark" src="logo.svg" alt="" width="34" height="34"><h1>ChromaFlow</h1></a>
-            <p>Colour dictionary</p>
+            <nav class="nav" aria-label="Main">
+                <a href="index.html">Gradients</a>
+                <a href="index.html#three">3 colours</a>
+                <a href="index.html#saved">Saved</a>
+                <a href="paletter.html" aria-current="page">Dictionary</a>
+                <a href="https://github.com/Tanguy-SALMON/ChromaFlow" target="_blank" rel="noopener noreferrer">GitHub</a>
+            </nav>
             <span class="spacer"></span>
             <input type="search" id="searchInput" class="search" placeholder="Search a name or #hex" aria-label="Search colours">
             <button type="button" id="mixToggle" class="btn" aria-pressed="false">Mix colours</button>
-            <a class="btn primary" href="index.html">Gradients</a>
         </header>
 
 <section class="about" id="about">

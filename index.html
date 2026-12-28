@@ -142,27 +142,30 @@
             .about summary { cursor: pointer; margin-top: 8px; color: var(--ink); font-weight: 500; }
             @media (max-width: 600px) {
                 .header, .content { padding-left: 13px; padding-right: 13px; }
-                .header h1, .header p, .header .github, .spacer { display: none; }
+                .header h1 { display: none; }
                 .header { flex-wrap: wrap; gap: 8px; }
                 .palette-section { padding: 13px; }
                 .gradient-container { gap: 8px; }
             }
             @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
         </style>
+        <link rel="stylesheet" href="header.css">
         <link rel="stylesheet" href="fx.css">
     </head>
 
     <body>
         <header class="header" id="header">
             <a class="home" href="index.html" aria-label="ChromaFlow home"><img class="mark" src="logo.svg" alt="" width="34" height="34"><h1>ChromaFlow</h1></a>
-            <p>Gradient palettes</p>
+            <nav class="nav" aria-label="Main">
+                <a href="#" id="gradientsLink" aria-current="page">Gradients</a>
+                <a href="#three" id="modeLink">3 colours</a>
+                <a href="#saved" id="savedLink">Saved</a>
+                <a href="paletter.html">Dictionary</a>
+                <a href="https://github.com/Tanguy-SALMON/ChromaFlow" target="_blank" rel="noopener noreferrer">GitHub</a>
+            </nav>
             <span class="spacer"></span>
             <button type="button" class="btn gen" popovertarget="picker"><i class="dot" id="baseDot"></i>Base colour</button>
             <button type="button" class="btn" popovertarget="effects">Effect: <b id="effectName">Clean</b></button>
-            <a class="btn" href="#three" id="modeLink">3 colours</a>
-            <a class="btn" href="#saved" id="savedLink">Saved</a>
-            <a class="btn" href="paletter.html">Dictionary</a>
-            <a class="btn github" href="https://github.com/Tanguy-SALMON/ChromaFlow" target="_blank" rel="noopener noreferrer">GitHub</a>
             <button type="button" id="generateMore" class="btn primary gen"><b>+</b> New palette</button>
         </header>
 
@@ -679,16 +682,12 @@
                         regenerate();
                     }
                 }
-                const modeLink = document.getElementById('modeLink');
-                modeLink.textContent = !saved && gradientHash === '#three' ? '2 colours' : '3 colours';
-                modeLink.href = !saved && gradientHash === '#three' ? '#' : '#three';
                 document.getElementById('content').hidden = saved;
                 document.getElementById('savedList').hidden = !saved;
                 document.getElementById('about').hidden = saved;
                 document.body.classList.toggle('on-saved', saved);
-                const link = document.getElementById('savedLink');
-                link.textContent = saved ? 'Gradients' : 'Saved';
-                link.href = saved ? gradientHash || '#' : '#saved';
+                const current = saved ? 'savedLink' : gradientHash === '#three' ? 'modeLink' : 'gradientsLink';
+                document.querySelectorAll('.nav a[id]').forEach(a => a.id === current ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
                 if (saved) renderSaved();
                 else document.querySelectorAll('.save').forEach(b => b.refresh());
             }

@@ -97,15 +97,20 @@
             .card { align-content: start; }
             .save[aria-pressed="true"] { background: var(--ink); color: var(--neon); }
         </style>
+        <link rel="stylesheet" href="header.css">
         <link rel="stylesheet" href="fx.css">
     </head>
     <body>
         <header class="header">
             <a class="home" href="index.html" aria-label="ChromaFlow home"><img class="mark" src="logo.svg" alt="" width="34" height="34"><h1>ChromaFlow</h1></a>
-            <p>Everyday gradients</p>
+            <nav class="nav" aria-label="Main">
+                <a href="index.html">Gradients</a>
+                <a href="index.html#three">3 colours</a>
+                <a href="index.html#saved">Saved</a>
+                <a href="paletter.html">Dictionary</a>
+                <a href="https://github.com/Tanguy-SALMON/ChromaFlow" target="_blank" rel="noopener noreferrer">GitHub</a>
+            </nav>
             <span class="spacer"></span>
-            <a class="btn" href="index.html#saved">Saved</a>
-            <a class="btn primary" href="index.html">Gradients</a>
         </header>
         <main class="content" id="content"></main>
 

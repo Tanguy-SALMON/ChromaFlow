@@ -1,0 +1,11 @@
+/* The top bar every page shares: brand, the same menu, then that page's own tools */
+.header { flex-wrap: wrap; }
+.nav { display: flex; gap: 3px; margin-left: 8px; }
+.nav a { display: inline-flex; align-items: center; height: 34px; padding: 0 11px; border-radius: 999px; color: var(--muted); font-weight: 500; text-decoration: none; white-space: nowrap; }
+.nav a:hover { color: var(--ink); background: var(--card); }
+.nav a[aria-current] { color: #fff; background: var(--ink); }
+@media (max-width: 600px) {
+    .header .spacer { display: none; }
+    .nav { order: 1; width: 100%; margin: 0; overflow-x: auto; }
+    .header .home { margin-right: auto; }
+}
