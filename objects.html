@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <!-- hidden for now: not linked, not in the sitemap, not indexed -->
+        <meta name="robots" content="noindex">
+        <title>ChromaFlow - Everyday gradients</title>
+        <link rel="icon" type="image/svg+xml" href="logo.svg">
+        <style>
+            :root {
+                --neon: #39FF14;
+                --neon-600: #1FB405;
+                --focus: #1A8507;
+                --ink: #1D1D1F;
+                --muted: #6E6E73;
+                --card: #F5F5F7;
+                --hover: #EBEBEF;
+                --line: rgba(0, 0, 0, 0.07);
+            }
+            * { margin: 0; padding: 0; box-sizing: border-box; }
+            body { background: #fff; color: var(--ink); font: 13px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+            :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+            .header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 13px; padding: 13px 21px; background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(13px); border-bottom: 1px solid var(--line); }
+            .mark { width: 34px; height: 34px; flex: none; }
+            .header h1 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+            .header p { color: var(--muted); border-left: 1px solid var(--line); padding-left: 13px; }
+            .spacer { flex: 1; }
+            .btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 13px; border: 0; border-radius: 999px; font: inherit; font-weight: 500; color: var(--ink); background: var(--card); text-decoration: none; white-space: nowrap; cursor: pointer; }
+            .dot { width: 16px; height: 16px; border-radius: 50%; background: conic-gradient(#e5484d, #f5d90a, #30a46c, #0090ff, #8e4ec6, #e5484d); box-shadow: inset 0 0 0 1px var(--line); }
+            .picker { position: fixed; inset: 68px 21px auto auto; width: min(377px, calc(100% - 26px)); padding: 21px; border: 1px solid var(--line); border-radius: 20px; background: #fff; color: var(--ink); box-shadow: 0 8px 34px -8px rgba(0, 0, 0, 0.21); }
+            .picker:popover-open { display: grid; gap: 13px; }
+            .picker h3 { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+            .chipgrid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+            .chipgrid button { aspect-ratio: 1; border: 0; border-radius: 50%; cursor: pointer; transition: transform 120ms; }
+            .chipgrid button:hover { transform: scale(1.13); }
+            .chipgrid button[aria-pressed="true"] { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
+            .field { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; padding: 0 13px; border-radius: 999px; background: var(--card); font-weight: 500; }
+            #hexInput { width: 89px; border: 0; background: none; text-align: right; font: 500 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); }
+            #baseColor { width: 34px; height: 21px; padding: 0; border: 0; background: none; cursor: pointer; }
+            #variation { flex: 1; min-width: 0; accent-color: var(--ink); cursor: pointer; }
+            #variationValue { width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
+            .picker .btn.primary { justify-content: center; }
+            [hidden] { display: none !important; }
+            .save { position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%); width: 24px; height: 24px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.86); color: var(--ink); font-size: 13px; cursor: pointer; opacity: 0; transition: opacity 180ms; }
+            .gradient-card:hover .save, .save:focus-visible { opacity: 1; }
+            .save[aria-pressed="true"] { opacity: 1; background: var(--ink); color: var(--neon); }
+            .header { transition: transform 240ms; }
+            /* keyboard focus inside the bar keeps it on screen */
+            .header.hide:not(:has(:focus-visible)) { transform: translateY(-100%); }
+            .panel { width: min(377px, 100%); max-width: 100%; height: 100%; max-height: 100%; margin: 0 0 0 auto; padding: 13px; border: 0; border-radius: 20px 0 0 20px; color: var(--ink); background: #fff; overflow-y: auto; box-shadow: -8px 0 34px rgba(0, 0, 0, 0.14); font-size: 12px; }
+            .panel::backdrop { background: rgba(0, 0, 0, 0.21); }
+            /* fills the screen height: the colour blocks share whatever room is left */
+            .panel[open] { display: flex; flex-direction: column; gap: 8px; line-height: 1.35; }
+            .panel > * { flex: none; }
+            .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 13px; }
+            .panel h2 { font-size: 15px; letter-spacing: -0.01em; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+            .panel h3 { font-size: 10px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+            .panel .preview { aspect-ratio: 1.618; }
+            /* shorter screens: the next golden step (φ²) keeps the details in view */
+            @media (max-height: 899px) { .panel .preview { aspect-ratio: 2.618; } }
+            .panel section { background: var(--card); border-radius: 13px; padding: 8px 13px; min-width: 0; }
+            .panel > .row .btn { background: var(--card); }
+            .panel dl { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; }
+            .panel section dl { grid-template-columns: auto 1fr auto 1fr; column-gap: 8px; }
+            .panel > section:first-of-type dl { grid-template-columns: auto 1fr; }
+            /* three colours: drop the HSL row (last pair) so everything still fits */
+            .colors:has(> :nth-child(3)) dl > :nth-last-child(-n+2) { display: none; }
+            .panel dt { color: var(--muted); }
+            .panel dd { text-align: right; font-variant-numeric: tabular-nums; }
+            .panel code { display: block; font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 5px; word-break: break-all; }
+            .panel > .colors { flex: 1 0 auto; display: flex; flex-direction: column; gap: 8px; }
+            .colors section { flex: 1; display: flex; flex-direction: column; }
+            .swatches { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 5px; }
+            .swatch { display: flex; flex-direction: column; border: 0; padding: 0; overflow: hidden; border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-size: 11px; line-height: 1.25; text-align: left; cursor: pointer; }
+            .swatch i { flex: 1; min-height: 13px; }
+            .swatch span { display: block; padding: 0 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+            .swatch span:last-child { padding-bottom: 2px; color: var(--muted); }
+            @media (hover: none) { .save { opacity: 1; } }
+            .btn:hover { background: var(--hover); }
+            .btn.primary { background: var(--ink); color: #fff; font-weight: 600; }
+            .btn.primary:hover { filter: brightness(1.4); }
+            .btn.primary b { color: var(--neon); }
+
+            .content { padding: 34px 21px; display: grid; gap: 21px; }
+            .content h2 { font-size: 21px; letter-spacing: -0.01em; margin-top: 13px; }
+            .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(233px, 1fr)); gap: 21px; }
+            .card { background: var(--card); border-radius: 20px; padding: 13px; display: grid; gap: 8px; min-width: 0; }
+            .preview { aspect-ratio: 1.618; border-radius: 13px; }
+            .card h3 { font-size: 15px; }
+            .card p { color: var(--muted); }
+            .row { display: flex; gap: 8px; }
+            .row .btn { flex: 1; justify-content: center; background: #fff; }
+            .row .save { flex: none; width: 34px; padding: 0; }
+            .save[aria-pressed="true"] { background: var(--ink); color: var(--neon); }
+        </style>
+    </head>
+    <body>
+        <header class="header">
+            <img class="mark" src="logo.svg" alt="" width="34" height="34">
+            <h1>ChromaFlow</h1>
+            <p>Everyday gradients</p>
+            <span class="spacer"></span>
+            <a class="btn" href="index.html#saved">Saved</a>
+            <a class="btn primary" href="index.html">Gradients</a>
+        </header>
+        <main class="content" id="content"></main>
+
+        <script src="saved.js"></script>
+        <script>
+            // category -> [name, French name, colours from top to bottom]
+            const GRADIENTS = {"Fruits": [["Mango", "Mangue", ["#f5e20b", "#eebd41"]], ["Banana", "Banane", ["#fff07a", "#f2c94c"]], ["Lemon", "Citron", ["#fff44f", "#e8d21d"]], ["Orange", "Orange", ["#ffb347", "#f57c00"]], ["Peach", "Pêche", ["#ffd1a9", "#ff8a65"]], ["Apricot", "Abricot", ["#fbc16a", "#ee8434"]], ["Strawberry", "Fraise", ["#ff5a5f", "#c1121f"]], ["Cherry", "Cerise", ["#d7263d", "#6d071a"]], ["Watermelon", "Pastèque", ["#ff5e78", "#ff8fa0", "#4caf50"]], ["Raspberry", "Framboise", ["#e8437a", "#9d174d"]], ["Fig", "Figue", ["#8e4a6d", "#4a2040"]], ["Blueberry", "Myrtille", ["#6b7fd7", "#2e2a6b"]], ["Grape", "Raisin", ["#a569bd", "#5b2c6f"]], ["Kiwi", "Kiwi", ["#b5d33d", "#6b8e23"]], ["Lime", "Citron vert", ["#d4f25a", "#6abf2a"]], ["Passion fruit", "Fruit de la passion", ["#f6c445", "#7b2d5e"]]], "Vegetables & spices": [["Carrot", "Carotte", ["#ffa04d", "#e8630a"]], ["Tomato", "Tomate", ["#ff6347", "#c62828"]], ["Avocado", "Avocat", ["#d9e68c", "#6b8e23", "#3b4a1e"]], ["Aubergine", "Aubergine", ["#7b3f8c", "#2d1036"]], ["Pumpkin", "Potiron", ["#ff9a3c", "#c75000"]], ["Beetroot", "Betterave", ["#a4133c", "#590d22"]], ["Saffron", "Safran", ["#ffc30f", "#e85d04"]], ["Cinnamon", "Cannelle", ["#c98a5b", "#7f4a24"]], ["Paprika", "Paprika", ["#e4572e", "#8c2f1b"]], ["Mint", "Menthe", ["#b8f2d0", "#2fbf71"]]], "Food & drinks": [["Honey", "Miel", ["#ffd35c", "#c98a10"]], ["Caramel", "Caramel", ["#e8b169", "#a5621e"]], ["Chocolate", "Chocolat", ["#8b5a3c", "#3e2012"]], ["Coffee", "Café", ["#a9795b", "#3b2417"]], ["Café au lait", "Café au lait", ["#ead7c0", "#b08968"]], ["Vanilla", "Vanille", ["#fff6d8", "#ebd59b"]], ["Bread crust", "Croûte de pain", ["#e9c38a", "#9c5b22"]], ["Matcha", "Matcha", ["#c5d86d", "#7a9a3a"]], ["Red wine", "Vin rouge", ["#8d1b3d", "#3c0a1c"]], ["Champagne", "Champagne", ["#fbf0c9", "#e0c778"]], ["Bubblegum", "Chewing-gum", ["#ffb6d5", "#ff6fb0"]]], "Sky & nature": [["Sunrise", "Lever de soleil", ["#7ec8e3", "#ffd59e", "#ff8c69"]], ["Sunset", "Coucher de soleil", ["#ff7e5f", "#feb47b", "#6a4c93"]], ["Clear sky", "Ciel dégagé", ["#4aa3ff", "#bfe3ff"]], ["Storm cloud", "Nuage d'orage", ["#8d99ae", "#3d405b"]], ["Deep sea", "Grand large", ["#1f7a8c", "#022b3a"]], ["Lagoon", "Lagon", ["#7ff0e0", "#0f9bb5"]], ["Sand", "Sable", ["#f4e1c1", "#d2b48c"]], ["Forest", "Forêt", ["#5a9367", "#1b3a2b"]], ["Autumn leaf", "Feuille d'automne", ["#f2a541", "#b23a1e"]], ["Lavender field", "Champ de lavande", ["#c3b1e1", "#7868b0"]], ["Snow", "Neige", ["#ffffff", "#dbe9f4"]], ["Volcano", "Volcan", ["#ff5400", "#9d0208", "#1c0f13"]], ["Northern lights", "Aurore boréale", ["#0b132b", "#2ec4b6", "#a7f070"]]], "Objects & materials": [["Brick", "Brique", ["#c8553d", "#8a3324"]], ["Terracotta pot", "Pot en terre cuite", ["#e2845c", "#a84b2f"]], ["Denim", "Jean", ["#7d9fc4", "#2b4570"]], ["Leather", "Cuir", ["#a0663f", "#4e2a15"]], ["Gold ring", "Bague en or", ["#fff1a8", "#d4a017", "#8c6510"]], ["Silver spoon", "Cuillère en argent", ["#f5f7fa", "#b8c1cc"]], ["Copper pan", "Casserole en cuivre", ["#f0a877", "#a65331"]], ["Old paper", "Vieux papier", ["#f6eedb", "#d9c9a3"]], ["Slate", "Ardoise", ["#6c757d", "#343a40"]], ["Emerald", "Émeraude", ["#4ee6a8", "#046a4a"]], ["Pearl", "Perle", ["#fdfbfb", "#e6dee9"]], ["Terracotta roof", "Toit de tuiles", ["#d96c3f", "#8f3b22"]]]};
+
+            const el = (tag, props = {}, ...children) => {
+                const node = Object.assign(document.createElement(tag), props);
+                node.append(...children);
+                return node;
+            };
+
+            function card([name, french, colors]) {
+                const css = `background: linear-gradient(to bottom, ${colors.join(', ')});`;
+                const preview = el('div', { className: 'preview', title: colors.join(' → ') });
+                preview.style.cssText = css;
+                const copy = el('button', { type: 'button', className: 'btn', textContent: 'Copy CSS' });
+                copy.addEventListener('click', () => Promise.resolve()
+                    // clipboard is undefined outside secure contexts
+                    .then(() => navigator.clipboard.writeText(css))
+                    .then(() => copy.textContent = 'Copied!', () => copy.textContent = 'Copy failed')
+                    .then(() => setTimeout(() => copy.textContent = 'Copy CSS', 1500)));
+                const save = el('button', { type: 'button', className: 'btn save' });
+                save.setAttribute('aria-label', `Save ${name}`);
+                const show = () => {
+                    const on = isSaved(...colors);
+                    save.textContent = on ? '♥' : '♡';
+                    save.setAttribute('aria-pressed', on);
+                };
+                save.addEventListener('click', () => { toggleSaved(...colors); show(); });
+                show();
+                return el('article', { className: 'card' }, preview,
+                    el('h3', { textContent: name }),
+                    el('p', { textContent: `${french} · ${colors.join(' ').toUpperCase()}` }),
+                    el('div', { className: 'row' }, copy, save));
+            }
+
+            function render() {
+                document.getElementById('content').replaceChildren(...Object.entries(GRADIENTS).flatMap(([category, list]) =>
+                    [el('h2', { textContent: category }), el('div', { className: 'grid' }, ...list.map(card))]));
+            }
+            render();
+            // hearts can change on another page or tab
+            window.addEventListener('storage', render);
+        </script>
+    </body>
+</html>
