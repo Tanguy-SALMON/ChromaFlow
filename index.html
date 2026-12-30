@@ -20,7 +20,7 @@
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">
         <meta name="twitter:card" content="summary_large_image">
-        <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "ChromaFlow", "url": "https://tanguy-salmon.github.io/ChromaFlow/", "description": "Free online CSS gradient generator: random gradient palettes with hex codes, built from any base colour. Copy CSS, save favourites, no sign-up.", "applicationCategory": "DesignApplication", "operatingSystem": "Any web browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Tanguy SALMON"}, "sameAs": "https://github.com/Tanguy-SALMON/ChromaFlow"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I make a gradient with ChromaFlow?", "acceptedAnswer": {"@type": "Answer", "text": "Open the page: random CSS gradient palettes are generated as you scroll. Click a hex code to copy it, click a gradient for its details, or tap the heart to save it."}}, {"@type": "Question", "name": "Can every gradient start from my own colour?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Pick a base colour: the top of every gradient keeps its hue and the other colour is random. The Variation slider changes saturation and lightness by 0 to 60 percent."}}, {"@type": "Question", "name": "Where are my saved gradients?", "acceptedAnswer": {"@type": "Answer", "text": "In your own browser (localStorage). Nothing is sent to a server. Open \"Saved\" to copy their CSS or remove them."}}, {"@type": "Question", "name": "Is ChromaFlow free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is free and open source (MIT), runs entirely in the browser and needs no account."}}]}]}</script>
+        <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "ChromaFlow", "url": "https://tanguy-salmon.github.io/ChromaFlow/", "description": "Free online CSS gradient generator: random gradient palettes with hex codes, built from any base colour. Copy CSS, save favourites, no sign-up.", "applicationCategory": "DesignApplication", "operatingSystem": "Any web browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Tanguy SALMON"}, "sameAs": "https://github.com/Tanguy-SALMON/ChromaFlow"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I make a gradient with ChromaFlow?", "acceptedAnswer": {"@type": "Answer", "text": "Open the page: random CSS gradient palettes are generated as you scroll. Click a gradient for its details and hex codes, or tap the heart to save it."}}, {"@type": "Question", "name": "Can every gradient start from my own colour?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Pick a base colour: the top of every gradient keeps its hue and the other colour is random. The Variation slider changes saturation and lightness by 0 to 60 percent."}}, {"@type": "Question", "name": "Where are my saved gradients?", "acceptedAnswer": {"@type": "Answer", "text": "In your own browser (localStorage). Nothing is sent to a server. Open \"Saved\" to copy their CSS or remove them."}}, {"@type": "Question", "name": "Is ChromaFlow free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is free and open source (MIT), runs entirely in the browser and needs no account."}}]}]}</script>
         <meta name="google-site-verification" content="h1pChbUwl-6WQEN05g6200trMUi5ymx6Y4GdmeoIFFM" />
         <style>
             :root {
@@ -49,8 +49,6 @@
             .effectgrid i { display: block; aspect-ratio: 2.618; }
             .effectgrid button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
             #effects { max-height: calc(100% - 89px); overflow-y: auto; }
-            /* textures are busy: keep the hex codes readable */
-            .gradient-card[data-textured="true"] .color-code { background: rgba(0, 0, 0, 0.55); color: #fff !important; padding: 2px 5px; }
             .dot { width: 16px; height: 16px; border-radius: 50%; background: conic-gradient(#e5484d, #f5d90a, #30a46c, #0090ff, #8e4ec6, #e5484d); box-shadow: inset 0 0 0 1px var(--line); }
             .picker { position: fixed; inset: 68px 21px auto auto; width: min(377px, calc(100% - 26px)); padding: 21px; border: 1px solid var(--line); border-radius: 20px; background: #fff; color: var(--ink); box-shadow: 0 8px 34px -8px rgba(0, 0, 0, 0.21); }
             .picker:popover-open { display: grid; gap: 13px; }
@@ -114,10 +112,6 @@
             .gradient-card { flex: 1 1 0; min-width: 0; position: relative; cursor: pointer; height: 233px; padding: 21px 0 34px; border-radius: 13px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; transition: transform 180ms, box-shadow 180ms; }
             .gradient-card:hover { transform: translateY(-5px); box-shadow: 0 8px 21px -8px rgba(0, 0, 0, 0.34); }
             .gradient-name { display: none; }
-            .color-code-container { position: relative; }
-            .color-code { border: 0; background: none; cursor: pointer; font: 500 12px ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; border-radius: 5px; }
-            .copy-notification { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 3px 8px; border-radius: 999px; background: var(--ink); color: var(--neon); font-size: 11px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 180ms; z-index: 2; }
-            .copy-notification.show { opacity: 1; }
             .footer { padding: 8px 21px 34px; color: var(--muted); font-size: 11px; letter-spacing: 0.08em; }
 
             .saved-view { grid-template-columns: repeat(auto-fill, minmax(233px, 1fr)); gap: 21px; align-content: start; }
@@ -176,7 +170,7 @@
             <details>
                 <summary>How it works</summary>
                 <h3>How do I make a gradient with ChromaFlow?</h3>
-                <p>Open the page: random CSS gradient palettes are generated as you scroll. Click a hex code to copy it, click a gradient for its details, or tap the heart to save it.</p>
+                <p>Open the page: random CSS gradient palettes are generated as you scroll. Click a gradient for its details and hex codes, or tap the heart to save it.</p>
                 <h3>Can every gradient start from my own colour?</h3>
                 <p>Yes. Pick a base colour: the top of every gradient keeps its hue and the other colour is random. The Variation slider changes saturation and lightness by 0 to 60 percent.</p>
                 <h3>Where are my saved gradients?</h3>
@@ -296,46 +290,6 @@
                 return closestColor.name;
             }
 
-            // Function to create a color code container with copy functionality
-            function createColorCodeContainer(color, contrastColor) {
-                const container = document.createElement('div');
-                container.className = 'color-code-container';
-
-                const colorCode = document.createElement('button');
-                colorCode.type = 'button';
-                colorCode.className = 'color-code';
-                colorCode.textContent = color;
-                colorCode.style.color = contrastColor;
-
-                
-
-                const notification = document.createElement('div');
-                notification.className = 'copy-notification';
-                notification.textContent = 'Copied!';
-
-                container.appendChild(colorCode);
-                
-                container.appendChild(notification);
-
-                // Add click event to copy color code
-                const copyColor = () => {
-                    // clipboard is undefined outside secure contexts
-                    Promise.resolve()
-                        .then(() => navigator.clipboard.writeText(color))
-                        .then(() => 'Copied!', () => 'Copy failed')
-                        .then(message => {
-                            notification.textContent = message;
-                            notification.classList.add('show');
-                            setTimeout(() => notification.classList.remove('show'), 1500);
-                        });
-                };
-
-                colorCode.addEventListener('click', copyColor);
-                
-
-                return container;
-            }
-
             // Function to create a gradient card
             function createGradientCard(index, color1, color2, color3 = null) {
                 const colors = [color1, color2, color3].filter(Boolean);
@@ -349,9 +303,6 @@
 
                 applyEffect(card, [color1, color2, color3].filter(Boolean));
 
-                // Create color code elements with copy functionality
-                const colorCode1Container = createColorCodeContainer(color1, getContrastColor(color1));
-
                 // Name the gradient after its closest named colours
 
                 const gradientLabel = colors.map(findClosestColor).join(" - ");
@@ -360,8 +311,6 @@
                 gradientName.className = 'gradient-name';
                 gradientName.style.color = getContrastColor(color2);
                 gradientName.textContent = gradientLabel;
-
-                const colorCode2Container = createColorCodeContainer(color2, getContrastColor(color2));
 
                 const save = document.createElement('button');
                 save.type = 'button';
@@ -373,7 +322,7 @@
                 };
                 showSaved(isSaved(...colors));
                 save.addEventListener('click', () => showSaved(toggleSaved(...colors)));
-                // the whole gradient opens the details; hex codes (copy) and the heart keep their own click
+                // the whole gradient opens the details; the heart keeps its own click
                 card.addEventListener('click', e => {
                     if (!e.target.closest('button')) openPanel(...colors);
                 });
@@ -388,16 +337,8 @@
                 save.refresh = () => showSaved(isSaved(...colors));
 
                 // Append elements to card
-                card.appendChild(colorCode1Container);
                 card.appendChild(gradientName);
                 card.appendChild(save);
-                card.appendChild(colorCode2Container);
-
-                // Add third color if provided
-                if (color3) {
-                    const colorCode3Container = createColorCodeContainer(color3, getContrastColor(color3));
-                    card.appendChild(colorCode3Container);
-                }
 
                 return card;
             }
