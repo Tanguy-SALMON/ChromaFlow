@@ -579,7 +579,7 @@
                     toggleSaved(...colors);
                     showSave();
                 });
-                const showSave = () => save.textContent = isSaved(...colors) ? '♥ Saved (remove)' : '♡ Save gradient';
+                const showSave = () => save.textContent = isSaved(...colors) ? '♥ Saved' : '♡ Save';
                 showSave();
 
                 panel.replaceChildren(
@@ -587,7 +587,7 @@
                         element('h2', { id: 'panelTitle', textContent: colors.map(findClosestColor).join(' to '), title: colors.map(findClosestColor).join(' to ') }),
                         button('Close', () => panel.close())),
                     preview,
-                    element('div', { className: 'row' }, save, button('Copy CSS', btn => copy(`background: ${css};`, btn)),
+                    element('div', { className: 'row' }, save, button('Copy CSS', btn => copy(`background: ${css};`, btn)), button('Copy link', btn => copy(location.href, btn)),
                         button('PNG', () => downloadPng(colors))),
                     ...details(colors, useColor));
                 if (!panel.open) {
