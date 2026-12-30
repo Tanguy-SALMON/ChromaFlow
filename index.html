@@ -78,7 +78,8 @@
             .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 13px; }
             .panel h2 { font-size: 15px; letter-spacing: -0.01em; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
             .panel h3 { font-size: 10px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
-            .panel .preview { aspect-ratio: 1.618; }
+            .panel .preview { aspect-ratio: 1.618; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 8px; }
+            .panel .preview .btn { height: 26px; font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: rgba(0, 0, 0, 0.55); color: #fff; }
             /* shorter screens: the next golden step (φ²) keeps the details in view */
             @media (max-height: 899px) { .panel .preview { aspect-ratio: 2.618; } }
             .panel section { background: var(--card); border-radius: 13px; padding: 8px 13px; min-width: 0; }
@@ -564,6 +565,7 @@
                 const css = `linear-gradient(to bottom, ${colors.join(', ')})`;
                 const preview = element('div', { className: 'preview' });
                 applyEffect(preview, colors);
+                preview.append(...colors.map(c => button(c.toUpperCase(), btn => copy(c, btn))));
                 const save = button('', () => {
                     toggleSaved(...colors);
                     showSave();
