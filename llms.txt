@@ -9,7 +9,7 @@
 ## How to use
 
 - Make gradients: open the generator; random palettes appear as you scroll. "New palette" reshuffles. "3 colours" (index.html#three) switches to three-colour gradients.
-- Start from your own colour: "Base colour", then pick a swatch or type a hex code; the Variation slider goes from 0 to 60%.
+- Start from your own colour: "Base colour", then pick a swatch or type a hex code; the Variation slider goes from 0 to 60%. It stays in the address (index.html?base=e5243b&variation=45), so it can be bookmarked or shared.
 - Textures: the "Effect" button offers Clean, Grain, Dither, Halftone, Smoke, Ribbed glass, Silk, Pixel, Liquid metal, Thread, Reeded, Frosted, Hammered, Glass block, Prism, Fish scale, Bullseye, Wave, Rain and Crackle.
 - Details: click a gradient for its CSS, colour values, contrast and closest named colours; click a named colour to use it in the gradient.
 - Export: "Copy CSS" copies the smooth linear-gradient (textures are not included); "PNG" downloads the gradient with the current effect.
