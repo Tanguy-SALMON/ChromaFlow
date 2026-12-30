@@ -1,5 +1,5 @@
 /* Departure Mono (MIT). One weight only, so no synthetic bold: it would blur the pixels */
-@font-face { font-family: 'Departure Mono'; src: url('../fonts/DepartureMono-Regular.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Departure Mono'; src: url('../fonts/DepartureMono-Regular.woff2') format('woff2'); font-display: swap; unicode-range: U+0-265F, U+2670-10FFFF; /* its hearts are blank */ }
 html[data-style="dither"], html[data-style="dither"] * { font-family: 'Departure Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important; font-synthesis: none; letter-spacing: 0 !important; }
 html[data-style="dither"] *:not(input[type=radio]), html[data-style="dither"] *::before, html[data-style="dither"] *::after { border-radius: 0 !important; }
 

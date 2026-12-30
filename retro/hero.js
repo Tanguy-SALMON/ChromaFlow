@@ -40,16 +40,21 @@ if (window.RT) {
             if (banner.width !== w || banner.height !== h) { banner.width = w; banner.height = h; }
             Object.assign(banner.style, { width: `${w * CELL}px`, height: `${h * CELL}px`, left: `${ox * CELL - box.left}px`, top: `${oy * CELL - box.top}px` });
             const base = /^#?([0-9a-f]{6})$/i.exec(new URLSearchParams(location.search).get('base') || '');
-            const accent = base ? [0, 2, 4].map((i) => parseInt(base[1].slice(i, i + 2), 16)) : [150, 22, 38];
-            const grey = [44, 43, 48];
+            // fluo stops, all light enough for black text; a base colour is lightened to stay so
+            const rgb = base && [0, 2, 4].map((i) => parseInt(base[1].slice(i, i + 2), 16));
+            const stops = rgb
+                ? [.75, .55, .45].map((m) => rgb.map((c) => c + (255 - c) * m))
+                : [[255, 110, 199], [213, 140, 255], [0, 255, 240], [57, 255, 20]];
             const s = still ? 0 : t / 9000;
             const img = bg.createImageData(w, h);
             for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-                const X = x + ox, Y = y + oy, v = window.rtField(X, Y, s), k = x / w, th = window.rtBayer(X, Y);
-                const lit = v * v * 16 > th + 2, half = v * 16 > th + 3;
-                const shade = lit ? .55 + .45 * k : half ? .36 + .26 * k : .16 + .16 * k;
+                const X = x + ox, Y = y + oy, v = window.rtField(X, Y, s);
+                const p = Math.min(Math.max(x / w, 0), .999) * (stops.length - 1), n = Math.floor(p);
+                // dithered step between neighbouring stops, then pale dots following the field
+                const c = stops[(p - n) * 16 > window.rtBayer(X, Y) ? n + 1 : n];
+                const pale = v * v * 16 > window.rtBayer(X + 2, Y + 1) + 5 ? .55 : 0;
                 const o = (y * w + x) * 4;
-                for (let i = 0; i < 3; i++) img.data[o + i] = (grey[i] + (accent[i] - grey[i]) * k) * shade;
+                for (let i = 0; i < 3; i++) img.data[o + i] = c[i] + (255 - c[i]) * pale;
                 img.data[o + 3] = 255;
             }
             bg.putImageData(img, 0, 0);

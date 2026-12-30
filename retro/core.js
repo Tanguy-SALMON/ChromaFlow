@@ -4,6 +4,8 @@ window.RT = document.documentElement.dataset.style === 'dither';
     // the links between pages do not carry ?theme=, so a theme asked for in the address is remembered
     const asked = new URLSearchParams(location.search).get('theme');
     if (asked === 'dither' || asked === 'classic') try { localStorage.setItem('chromaflow.theme', asked); } catch { /* this page only */ }
+    // square logo, in the header and the tab
+    if (RT) for (const e of document.querySelectorAll('img.mark, link[rel="icon"]')) e[e.tagName === 'IMG' ? 'src' : 'href'] = 'logo-square.svg';
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'btn rt-switch';

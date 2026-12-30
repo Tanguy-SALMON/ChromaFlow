@@ -4,17 +4,20 @@ html[data-style="dither"] body { background: transparent; isolation: isolate; }
 html[data-style="dither"] canvas.rt-dither { position: fixed; inset: 0; z-index: -1; pointer-events: none; image-rendering: pixelated; }
 
 /* frosted glass with grain */
-html[data-style="dither"] :is(.palette-section, .hue-section, .card, .mix, .stats) {
+html[data-style="dither"] :is(.card, .mix, .stats) {
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E"), rgba(255, 255, 255, .74);
     -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4); border: 1px solid rgba(0, 0, 0, .07);
 }
 
 html[data-style="dither"] .stats { padding-block: 8px; }
 
+/* gradient rows sit straight on the dithered page */
+html[data-style="dither"] :is(.palette-section, .hue-section) { background: none; border: 0; padding-inline: 0; }
+html[data-style="dither"] :is(.palette-title, .hue-title) { width: fit-content; padding: 3px 8px; background: var(--bg, #fff); color: var(--ink); }
+
 /* hero */
-html[data-style="dither"] .about.rt-hero { position: relative; overflow: clip; isolation: isolate; max-width: none; margin: 34px 21px 0; padding: 34px; border-radius: 20px; background: #111; color: #fff; }
-html[data-style="dither"] .about.rt-hero :is(h2, h3, p, li, details, summary, dt, dd, a, b, strong, em, code, span) { color: #fff; }
-html[data-style="dither"] .about.rt-hero :is(h2, h3, p, li, summary) { text-shadow: 0 1px 3px rgba(0, 0, 0, .7); }
+html[data-style="dither"] .about.rt-hero { position: relative; overflow: clip; isolation: isolate; max-width: none; margin: 34px 21px 0; padding: 34px; border-radius: 20px; background: #fff; color: #111; }
+html[data-style="dither"] .about.rt-hero :is(h2, h3, p, li, details, summary, dt, dd, a, b, strong, em, code, span) { color: #111; }
 html[data-style="dither"] .rt-hero canvas.rt-dither.rt-in { position: absolute; inset: 0; z-index: -1; }
 html[data-style="dither"] .rt-hero canvas.rt-sparkles { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; opacity: .7; }
 html[data-style="dither"] .rt-hero p.rt-eyebrow { margin: 0; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
@@ -22,7 +25,7 @@ html[data-style="dither"] .rt-hero h2 { margin: 8px 0 13px; max-width: 19ch; fon
 /* above the sparkles, so details stay clickable */
 html[data-style="dither"] .rt-hero > :not(canvas) { position: relative; }
 html[data-style="dither"] .rt-hero dl.rt-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 21px 0; }
-html[data-style="dither"] .rt-stats > div { padding: 8px 13px; border: 1px solid rgba(255, 255, 255, .25); border-radius: 13px; background: rgba(0, 0, 0, .45); }
+html[data-style="dither"] .rt-stats > div { padding: 8px 13px; border: 1px solid rgba(0, 0, 0, .12); background: rgba(255, 255, 255, .82); }
 html[data-style="dither"] .rt-stats dt { font-size: 11px; }
 html[data-style="dither"] .rt-stats dd { margin: 0; font-size: 16px; }
 

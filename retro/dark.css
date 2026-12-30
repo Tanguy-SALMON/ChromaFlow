@@ -4,7 +4,7 @@
     html[data-style="dither"], html[data-style="dither"] body { background-color: var(--bg) !important; color: var(--ink); }
 
     html[data-style="dither"] .header { background-color: rgba(31, 31, 35, .86) !important; border-bottom-color: var(--line) !important; }
-    html[data-style="dither"] :is(.palette-section, .hue-section, .card, .mix, .stats, .panel, .picker, .color-card, .swatch, .tray, .mixes, input:not([type="range"], [type="color"], #hexInput), .rt-notch, .rt-pop, .rt-keys, .rt-tip, .rt-navmenu) { background-color: #1F1F23 !important; color: var(--ink); border-color: var(--line) !important; }
+    html[data-style="dither"] :is(.card, .mix, .stats, .panel, .picker, .color-card, .swatch, .tray, .mixes, input:not([type="range"], [type="color"], #hexInput), .rt-notch, .rt-pop, .rt-keys, .rt-tip, .rt-navmenu) { background-color: #1F1F23 !important; color: var(--ink); border-color: var(--line) !important; }
     html[data-style="dither"] :is(.panel section, .panel > .row .btn, .chips .btn, .mix .btn:not(.primary), .card .row .btn:not(.save)) { background-color: var(--hover) !important; color: var(--ink); }
 
     html[data-style="dither"] nav.rt-notch { background-image: none; }
