@@ -99,6 +99,8 @@
         </style>
         <link rel="stylesheet" href="header.css">
         <link rel="stylesheet" href="fx.css">
+        <script>try{document.documentElement.dataset.style=new URLSearchParams(location.search).get('theme')||localStorage.getItem('chromaflow.theme')||'classic'}catch(e){}</script>
+        <link rel="stylesheet" href="retro.css">
     </head>
     <body>
         <header class="header">
@@ -158,5 +160,6 @@
             // hearts can change on another page or tab
             window.addEventListener('storage', render);
         </script>
+        <script src="retro.js"></script>
     </body>
 </html>
