@@ -1,0 +1,27 @@
+/* Departure Mono (MIT). One weight only, so no synthetic bold: it would blur the pixels */
+@font-face { font-family: 'Departure Mono'; src: url('../fonts/DepartureMono-Regular.woff2') format('woff2'); font-display: swap; }
+html[data-style="dither"], html[data-style="dither"] * { font-family: 'Departure Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important; font-synthesis: none; letter-spacing: 0 !important; }
+html[data-style="dither"] *:not(input[type=radio]), html[data-style="dither"] *::before, html[data-style="dither"] *::after { border-radius: 0 !important; }
+
+/* top bar: frosted glass with grain */
+html[data-style="dither"] .header { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E") 0 0 / 90px 90px, linear-gradient(to bottom, rgba(255,255,255,.55), rgba(255,255,255,.38)); -webkit-backdrop-filter: blur(20px) saturate(2); backdrop-filter: blur(20px) saturate(2); border-bottom: 1px solid rgba(255,255,255,.9); box-shadow: 0 1px 0 rgba(0,0,0,.12); }
+@media screen and (prefers-color-scheme: dark) { html[data-style="dither"] .header { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E") 0 0 / 90px 90px, linear-gradient(to bottom, rgba(255,255,255,.14), rgba(255,255,255,.04)), rgba(11,11,13,.42); border-bottom-color: rgba(255,255,255,.22); box-shadow: none; } }
+html[data-style="dither"] img.mark { image-rendering: pixelated; }
+
+html[data-style="dither"] .nav a { font-size: 11px; }
+html[data-style="dither"] .nav a[aria-current] { background: var(--ink); color: var(--bg, #fff); }
+
+/* pixel-art menu icons, used as masks by header.css */
+html[data-style="dither"] .nav a::before { width: 16px; height: 16px; }
+html[data-style="dither"] .nav a[href="#"], html[data-style="dither"] .nav a[href="index.html"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M1 5h6v6H1zM9 5h6v6H9z'/%3E%3C/svg%3E"); }
+html[data-style="dither"] .nav a[href$="#three"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M5 1h6v6H5zM1 9h6v6H1zM9 9h6v6H9z'/%3E%3C/svg%3E"); }
+html[data-style="dither"] .nav a[href$="#saved"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M2 2h4v2H2zM10 2h4v2h-4zM0 4h16v4H0zM2 8h12v2H2zM4 10h8v2H4zM6 12h4v2H6z'/%3E%3C/svg%3E"); }
+html[data-style="dither"] .nav a[href="paletter.html"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M1 2h6v2H1zM9 2h6v2H9zM1 4h2v8H1zM13 4h2v8h-2zM7 4h2v10H7zM3 12h4v2H3zM9 12h4v2H9z'/%3E%3C/svg%3E"); }
+html[data-style="dither"] .nav a[href*="github.com"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M1 1h3v2h2v2h4V3h2V1h3v12h-2v2H3v-2H1zM4 7v3h2V7zM10 7v3h2V7z' fill-rule='evenodd'/%3E%3C/svg%3E"); }
+
+html[data-style="dither"] .btn { border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
+html[data-style="dither"] :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+html[data-style="dither"] .header { gap: 8px; }
+html[data-style="dither"] .header .btn { padding: 0 10px; font-size: 11px; }
+html[data-style="dither"] .header .search { border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
+@media (max-width: 600px) { .header .search { min-width: 140px; } html[data-style="dither"] .nav { scrollbar-width: none; } html[data-style="dither"] .nav a { padding: 0 4px; } }

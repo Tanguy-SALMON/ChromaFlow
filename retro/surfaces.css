@@ -1,0 +1,48 @@
+/* page and blocks of the "dither" theme */
+html[data-style="dither"] { background: var(--bg, #fff); }
+html[data-style="dither"] body { background: transparent; isolation: isolate; }
+html[data-style="dither"] canvas.rt-dither { position: fixed; inset: 0; z-index: -1; pointer-events: none; image-rendering: pixelated; }
+
+/* frosted glass with grain */
+html[data-style="dither"] :is(.palette-section, .hue-section, .card, .mix, .stats) {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E"), rgba(255, 255, 255, .74);
+    -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4); border: 1px solid rgba(0, 0, 0, .07);
+}
+
+html[data-style="dither"] .stats { padding-block: 8px; }
+
+/* hero */
+html[data-style="dither"] .about.rt-hero { position: relative; overflow: clip; isolation: isolate; max-width: none; margin: 34px 21px 0; padding: 34px; border-radius: 20px; background: #111; color: #fff; }
+html[data-style="dither"] .about.rt-hero :is(h2, h3, p, li, details, summary, dt, dd, a, b, strong, em, code, span) { color: #fff; }
+html[data-style="dither"] .about.rt-hero :is(h2, h3, p, li, summary) { text-shadow: 0 1px 3px rgba(0, 0, 0, .7); }
+html[data-style="dither"] .rt-hero canvas.rt-dither.rt-in { position: absolute; inset: 0; z-index: -1; }
+html[data-style="dither"] .rt-hero canvas.rt-sparkles { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; opacity: .7; }
+html[data-style="dither"] .rt-hero p.rt-eyebrow { margin: 0; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
+html[data-style="dither"] .rt-hero h2 { margin: 8px 0 13px; max-width: 19ch; font-size: clamp(28px, 3.6vw, 46px); line-height: 1.06; }
+/* above the sparkles, so details stay clickable */
+html[data-style="dither"] .rt-hero > :not(canvas) { position: relative; }
+html[data-style="dither"] .rt-hero dl.rt-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 21px 0; }
+html[data-style="dither"] .rt-stats > div { padding: 8px 13px; border: 1px solid rgba(255, 255, 255, .25); border-radius: 13px; background: rgba(0, 0, 0, .45); }
+html[data-style="dither"] .rt-stats dt { font-size: 11px; }
+html[data-style="dither"] .rt-stats dd { margin: 0; font-size: 16px; }
+
+/* footer */
+html[data-style="dither"] .footer { display: none; }
+html[data-style="dither"] footer.rt-foot { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 24px; padding: 24px 55px 96px; border-top: 1px solid var(--line); background: var(--bg, #fff); font-size: 12.5px; }
+html[data-style="dither"] .rt-foot div { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+html[data-style="dither"] .rt-foot h2 { font-size: 13px; }
+html[data-style="dither"] .rt-foot :is(p, a) { color: var(--muted); text-decoration: none; }
+html[data-style="dither"] .rt-foot a:hover { color: var(--ink); text-decoration: underline; }
+html[data-style="dither"] .rt-foot > div:first-child p { max-width: 280px; }
+
+@media (max-width: 640px) {
+    html[data-style="dither"] .rt-hero dl.rt-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    html[data-style="dither"] .about.rt-hero { margin: 21px 13px 0; padding: 21px; }
+    html[data-style="dither"] footer.rt-foot { grid-template-columns: 1fr 1fr; padding-inline: 14px; }
+    html[data-style="dither"] .rt-foot > div:first-child { grid-column: 1 / -1; }
+}
+
+/* entrance */
+html[data-style="dither"] .rt-rise { animation: rt-rise .8s cubic-bezier(.16, 1, .3, 1) var(--d, 0ms) backwards; }
+@keyframes rt-rise { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { html[data-style="dither"] .rt-rise { animation: none; } }

@@ -1,0 +1,22 @@
+/* automatic night: follows the system setting */
+@media screen and (prefers-color-scheme: dark) {
+    html[data-style="dither"] { color-scheme: dark; --bg: #0B0B0D; --card: #1C1C1F; --hover: #2C2C31; --ink: #F5F5F7; --muted: #A1A1A6; --line: rgba(255, 255, 255, .11); --focus: #39FF14; }
+    html[data-style="dither"], html[data-style="dither"] body { background-color: var(--bg) !important; color: var(--ink); }
+
+    html[data-style="dither"] .header { background-color: rgba(31, 31, 35, .86) !important; border-bottom-color: var(--line) !important; }
+    html[data-style="dither"] :is(.palette-section, .hue-section, .card, .mix, .stats, .panel, .picker, .color-card, .swatch, .tray, .mixes, input:not([type="range"], [type="color"], #hexInput), .rt-notch, .rt-pop, .rt-keys, .rt-tip, .rt-navmenu) { background-color: #1F1F23 !important; color: var(--ink); border-color: var(--line) !important; }
+    html[data-style="dither"] :is(.panel section, .panel > .row .btn, .chips .btn, .mix .btn:not(.primary), .card .row .btn:not(.save)) { background-color: var(--hover) !important; color: var(--ink); }
+
+    html[data-style="dither"] nav.rt-notch { background-image: none; }
+    html[data-style="dither"] nav.rt-notch::before { background: rgba(255, 255, 255, .22); }
+    html[data-style="dither"] .rt-goo input#rt-q { background-color: var(--hover) !important; }
+    html[data-style="dither"] :is(.rt-notch > button, .rt-pop :is(a, button), .rt-navmenu a):is(:hover, :focus-visible) { background-color: var(--hover); }
+
+    html[data-style="dither"] .save { background-color: rgba(31, 31, 35, .86) !important; color: var(--ink) !important; }
+    html[data-style="dither"] :is(.btn.primary, .nav a[aria-current], .save[aria-pressed="true"], .copy-notification) { background-color: var(--ink) !important; color: #111 !important; }
+    /* neon is unreadable on the light pill */
+    html[data-style="dither"] .btn.primary b { color: #111 !important; }
+    html[data-style="dither"] .btn.primary:hover { filter: brightness(.9); }
+    html[data-style="dither"] #mixToggle[aria-pressed="true"] { background-color: var(--neon) !important; color: #111 !important; }
+    html[data-style="dither"] .chipgrid button[aria-pressed="true"] { box-shadow: 0 0 0 2px #1F1F23, 0 0 0 4px var(--ink) !important; }
+}

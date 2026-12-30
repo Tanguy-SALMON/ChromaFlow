@@ -103,7 +103,11 @@
         <link rel="stylesheet" href="header.css">
         <link rel="stylesheet" href="fx.css">
         <script>try{document.documentElement.dataset.style=new URLSearchParams(location.search).get('theme')||localStorage.getItem('chromaflow.theme')||'classic'}catch(e){}</script>
-        <link rel="stylesheet" href="retro.css">
+        <link rel="stylesheet" href="retro/base.css">
+        <link rel="stylesheet" href="retro/surfaces.css">
+        <link rel="stylesheet" href="retro/cards.css">
+        <link rel="stylesheet" href="retro/widgets.css">
+        <link rel="stylesheet" href="retro/dark.css">
     </head>
     <body>
         <header class="header">
@@ -481,6 +485,11 @@
             renderTray();
         });
     </script>
-        <script src="retro.js"></script>
+        <script src="retro/core.js"></script>
+        <script src="retro/canvas.js"></script>
+        <script src="retro/hero.js"></script>
+        <script src="retro/notch.js"></script>
+        <script src="retro/keys.js"></script>
+        <script src="retro/tip.js"></script>
     </body>
 </html>

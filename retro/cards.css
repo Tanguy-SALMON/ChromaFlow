@@ -1,0 +1,31 @@
+/* Dither theme: cards, side panel, popovers. Card colours are never repainted. */
+html[data-style="dither"] .gradient-card,
+html[data-style="dither"] .color-card { position: relative; border-radius: 0; outline: 1px solid var(--ink); outline-offset: -1px; box-shadow: none; }
+html[data-style="dither"] .color-card { border: 1px solid var(--ink); outline: 0; overflow: visible; }
+html[data-style="dither"] .gradient-card:hover,
+html[data-style="dither"] .color-card:hover { transform: translateY(-4px); box-shadow: none; }
+/* clipped to an L outside the card: the hover transform would otherwise paint it over the colour */
+html[data-style="dither"] .gradient-card:hover::after,
+html[data-style="dither"] .color-card:hover::after {
+    content: ""; position: absolute; inset: 4px -4px -4px 4px; z-index: -1; pointer-events: none;
+    background: repeating-conic-gradient(var(--ink) 0 25%, transparent 0 50%) 0 0 / 4px 4px;
+    clip-path: polygon(calc(100% - 4px) 0, 100% 0, 100% 100%, 0 100%, 0 calc(100% - 4px), calc(100% - 4px) calc(100% - 4px));
+}
+html[data-style="dither"] .gradient-card:focus-visible,
+html[data-style="dither"] .color-card:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+html[data-style="dither"] .color-card[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 0; }
+html[data-style="dither"] .save { border-radius: 0; }
+
+html[data-style="dither"] .panel { border-left: 2px solid var(--ink); border-radius: 0; box-shadow: none; }
+html[data-style="dither"] .panel section { border: 1px solid var(--ink); border-radius: 0; }
+html[data-style="dither"] .preview { border: 1px solid var(--ink); border-radius: 0; }
+html[data-style="dither"] .swatch { border: 1px solid var(--ink); border-radius: 0; }
+
+html[data-style="dither"] .picker { border: 2px solid var(--ink); border-radius: 0; box-shadow: none; }
+html[data-style="dither"] .effectgrid button { border-radius: 0; box-shadow: none; }
+html[data-style="dither"] .effectgrid button[aria-pressed="true"] { outline: 2px solid var(--ink); box-shadow: none; }
+html[data-style="dither"] .chipgrid button { border-radius: 0; }
+
+html[data-style="dither"] .mixes { border: 2px solid var(--ink); border-radius: 0; box-shadow: none; }
+html[data-style="dither"] .mix { border: 1px solid var(--ink); border-radius: 0; }
+html[data-style="dither"] .mix i { border: 1px solid var(--ink); border-radius: 0; }
